@@ -512,7 +512,354 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
 }
 .doc-nav-link:hover { color: var(--color-ink); }
 .doc-nav-link.is-active, .doc-nav-link[aria-current] { color: var(--color-ink); font-weight: 600; border-left-color: var(--color-gold); }
+
+/* ── Chalkboard theme (".theme-chalk") ───────────────────────────────
+   Homepage-only skin layered on top of .theme-mono. It re-maps the same
+   paper/ink/gold tokens to a green chalkboard palette so every landing
+   component re-skins without markup changes. Fonts come from
+   src/app/chalk-fonts.ts: Baloo 2 (display), Patrick Hand (handwritten),
+   DM Sans (body). ".chalk-paper" flips a subtree back to cream notebook
+   paper for demo cards. */
+.theme-chalk {
+  --chalk-board: #1E2B25;
+  --chalk-board-deep: #17221D;
+  --chalk-wood: #7A4A2B;
+  --chalk-wood-dark: #5C351D;
+  --chalk-wood-text: #F1DCC8;
+  --chalk-yellow: #FFD84D;
+  --chalk-mint: #9FD3C7;
+  --chalk-pink: #F4A6A6;
+  --chalk-dash: #4C5E55;
+
+  --color-paper: var(--chalk-board);
+  --color-paper-raised: #25352D;
+  --color-paper-deep: var(--chalk-board-deep);
+  --color-paper-gray: #2D3F36;
+  --color-ink: #FFFFFF;
+  --color-ink-soft: #CFD8D2;
+  --color-ink-muted: #A9B5AE;
+  --color-ink-faint: #7F918A;
+  --color-rule: rgb(244 241 232 / 0.13);
+  --color-rule-strong: rgb(244 241 232 / 0.24);
+  --color-edge: rgb(244 241 232 / 0.55);
+  --color-gold: var(--chalk-yellow);
+  --color-gold-deep: #E0B520;
+
+  --font-display: var(--font-baloo), "Baloo 2", system-ui, sans-serif;
+  --font-ui: var(--font-dmsans), "DM Sans", system-ui, sans-serif;
+  --font-hand: var(--font-patrick), "Patrick Hand", cursive;
+
+  --shadow-lift-1: 0 8px 18px rgb(0 0 0 / .28);
+  --shadow-lift-2: 0 18px 30px rgb(0 0 0 / .35);
+
+  --nav-bg: var(--chalk-wood);
+  --nav-border: var(--chalk-wood-dark);
+
+  /* Shared UI primitives (components/ui/*, skeletons, calendar) read these.
+     Tailwind resolves --color-background etc. at :root, so both the raw HSL
+     triplets and the resolved colour tokens are redefined for this scope. */
+  --background: 150 18% 14%;
+  --foreground: 45 33% 93%;
+  --card: 150 18% 18%;
+  --card-foreground: 45 33% 93%;
+  --popover: 150 18% 16%;
+  --popover-foreground: 45 33% 93%;
+  --primary: 48 100% 65%;
+  --primary-foreground: 150 18% 14%;
+  --secondary: 150 15% 22%;
+  --secondary-foreground: 45 33% 93%;
+  --muted: 150 15% 20%;
+  --muted-foreground: 145 8% 68%;
+  --accent: 150 15% 24%;
+  --accent-foreground: 45 33% 93%;
+  --border: 150 10% 30%;
+  --input: 150 10% 32%;
+  --ring: 48 100% 65%;
+  --brand-pop: 48 100% 65%;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-brand-pop: hsl(var(--brand-pop));
+
+  /* subtle chalk-dust texture on the board */
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgb(255 255 255 / .05), transparent 60%),
+    radial-gradient(900px 500px at 90% 30%, rgb(255 255 255 / .03), transparent 60%),
+    var(--chalk-board);
+  color: var(--color-ink-soft);
 }
+.theme-chalk ::selection { background: var(--chalk-yellow); color: var(--chalk-board); }
+
+/* Section separators: dashed chalk lines instead of hairlines */
+.theme-chalk .ks-section + .ks-section { border-top: 2px dashed var(--chalk-dash); }
+
+/* Typography */
+.theme-chalk .eyebrow {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--chalk-mint);
+}
+.theme-chalk .eyebrow-dot { background: var(--chalk-yellow); box-shadow: none; }
+.theme-chalk .display-title {
+  font-weight: 800;
+  font-size: clamp(2.8rem, 5.6vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+.theme-chalk .section-title {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.theme-chalk .section-lead { color: var(--color-ink-soft); font-size: 1.0625rem; line-height: 1.7; }
+.theme-chalk .card-title { color: var(--color-ink); }
+.theme-chalk .chalk-hand { font-family: var(--font-hand); font-weight: 400; }
+.theme-chalk .chalk-underline {
+  color: var(--chalk-yellow);
+  text-decoration: underline;
+  text-decoration-thickness: 5px;
+  text-underline-offset: 8px;
+  text-decoration-skip-ink: none;
+}
+
+/* Buttons: yellow chalk + dashed outline */
+.theme-chalk .btn-ink,
+.theme-chalk .btn-outline { height: 48px; padding: 0 24px; border-radius: 6px; font-size: 1rem; }
+.theme-chalk .btn-ink { background: var(--chalk-yellow); color: var(--chalk-board); border: 2px solid var(--chalk-yellow); font-weight: 700; }
+.theme-chalk .btn-ink:hover { background: #FFE27A; border-color: #FFE27A; }
+.theme-chalk .btn-outline { color: var(--color-ink); border: 2px dashed var(--color-ink-soft); }
+.theme-chalk .btn-outline:hover { border-color: var(--chalk-yellow); color: var(--chalk-yellow); }
+.theme-chalk .btn-sm { height: 36px; padding: 0 16px; font-size: 0.875rem; }
+
+/* Links and tags */
+.theme-chalk .ks-link { text-decoration-color: rgb(255 216 77 / .5); }
+.theme-chalk .ks-link:hover { text-decoration-color: var(--chalk-yellow); }
+.theme-chalk .nav-link:hover { color: var(--chalk-yellow); }
+.theme-chalk .ks-tag { border-color: var(--color-rule-strong); }
+.theme-chalk .ks-card-link { text-decoration-color: rgb(255 216 77 / .5); }
+.theme-chalk .card-quiet,
+.theme-chalk .ks-card { border-radius: 8px; }
+
+/* Wooden frame pieces: nav bar, announcement, stats ledge, footer */
+.theme-chalk .chalk-wood {
+  background: var(--chalk-wood);
+  color: var(--chalk-wood-text);
+  border-color: var(--chalk-wood-dark);
+  --color-ink: #FFFFFF;
+  --color-ink-soft: var(--chalk-wood-text);
+  --color-ink-muted: #E2C4A8;
+  --color-ink-faint: #C9A585;
+  --color-rule: rgb(0 0 0 / .18);
+  --color-rule-strong: rgb(241 220 200 / .3);
+}
+.theme-chalk .public-nav {
+  border: 0;
+  border-bottom: 4px solid var(--chalk-wood-dark);
+  --color-ink: #FFFFFF;
+  --color-ink-muted: var(--chalk-wood-text);
+  --color-rule: rgb(0 0 0 / .2);
+}
+.theme-chalk .chalk-ledge { border-top: 6px solid var(--chalk-wood-dark); border-bottom: 6px solid var(--chalk-wood-dark); }
+.theme-chalk .chalk-ledge dd { font-family: var(--font-display); font-weight: 800; color: var(--chalk-yellow); }
+.theme-chalk .chalk-ledge dt { font-family: var(--font-hand); font-size: 1.1rem; color: var(--chalk-wood-text); }
+
+/* Framed inner board (CTA) */
+.theme-chalk .chalk-frame {
+  border: 10px solid var(--chalk-wood);
+  background: var(--chalk-board-deep);
+  box-shadow: inset 0 0 60px rgb(0 0 0 / .35), 0 18px 30px rgb(0 0 0 / .3);
+}
+.theme-chalk .chalk-frame .display-title { color: var(--chalk-yellow); }
+
+/* Circled step numbers in "How it works" */
+.theme-chalk .chalk-step { border-top: 2px dashed var(--chalk-dash); }
+.theme-chalk .chalk-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px; border-radius: 999px;
+  border: 3px solid currentColor;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: 0;
+}
+.theme-chalk .chalk-step .card-title { font-family: var(--font-hand); font-weight: 400; font-size: 1.75rem; line-height: 1.2; }
+
+/* Cream notebook paper: flips tokens back to a light palette */
+.theme-chalk .chalk-paper {
+  --color-paper: #FFFBEA;
+  --color-paper-raised: #FFFDF3;
+  --color-paper-deep: #F6F0D8;
+  --color-paper-gray: #EFE8CD;
+  --color-ink: #22303A;
+  --color-ink-soft: #33414B;
+  --color-ink-muted: #5E6A70;
+  --color-ink-faint: #879096;
+  --color-rule: rgb(34 48 58 / .12);
+  --color-rule-strong: rgb(34 48 58 / .22);
+  --color-edge: rgb(34 48 58 / .45);
+  --color-gold: #E0B520;
+  color: var(--color-ink-soft);
+}
+.theme-chalk .chalk-paper .btn-ink { background: var(--chalk-board); color: var(--chalk-yellow); border-color: var(--chalk-board); }
+.theme-chalk .chalk-paper .btn-outline { color: var(--color-ink); border: 2px solid var(--color-ink); }
+.theme-chalk .chalk-note {
+  position: relative;
+  transform: rotate(1deg);
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / .35));
+}
+.theme-chalk .chalk-note::before {
+  content: "";
+  position: absolute; z-index: 2;
+  top: -12px; left: 50%;
+  width: 100px; height: 26px; margin-left: -50px;
+  background: rgb(255 216 77 / .8);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+.theme-chalk .chalk-paper {
+  --color-background: #FFFBEA;
+  --color-card: #FFFDF3;
+  --color-muted: #F6F0D8;
+  --color-muted-foreground: #5E6A70;
+  --color-foreground: #22303A;
+  --color-border: rgb(34 48 58 / .15);
+}
+.theme-chalk .chalk-paper-yellow { --color-paper: #FFE680; --color-paper-raised: #FFE680; --color-paper-deep: #FFDD5C; }
+
+/* Tilted paper notes pinned to the board */
+.theme-chalk .chalk-tilt-l { transform: rotate(-1deg); }
+.theme-chalk .chalk-tilt-r { transform: rotate(1deg); }
+.theme-chalk .chalk-tilt-l,
+.theme-chalk .chalk-tilt-r { box-shadow: 0 18px 30px rgb(0 0 0 / .35); transition: transform .25s var(--ease-ks); }
+.theme-chalk .chalk-tilt-l:hover,
+.theme-chalk .chalk-tilt-r:hover { transform: rotate(0deg) translateY(-2px); }
+.theme-chalk .chalk-pin {
+  position: absolute; top: -9px; left: 50%; margin-left: -9px;
+  width: 18px; height: 18px; border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #FF8A8A, #C0392B 70%);
+  box-shadow: 0 3px 4px rgb(0 0 0 / .4);
+}
+
+/* Logo wordmark: chunky chalk lettering instead of tracked caps */
+/* !important: these beat the inline styles and the uppercase/bg-ink utilities in Logo.tsx */
+.theme-chalk .brand-word { text-transform: none !important; letter-spacing: -0.01em !important; font-weight: 800 !important; font-size: 1.45rem !important; color: #FFFFFF !important; }
+.theme-chalk .brand-mark { background: var(--chalk-yellow) !important; color: var(--chalk-board) !important; border-radius: 6px !important; }
+.theme-chalk .brand-mark > span { font-weight: 800 !important; }
+
+/* Chalk equation strip: "1 chapter = ..." */
+.theme-chalk .chalk-eq {
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.5;
+  color: #FFFFFF;
+}
+.theme-chalk .chalk-eq b { font-weight: 400; color: var(--chalk-yellow); }
+.theme-chalk .chalk-eq .op { color: var(--chalk-mint); padding-inline: .35em; }
+.theme-chalk .chalk-circle {
+  display: inline-block;
+  padding: 0 .4em;
+  border: 2px solid var(--chalk-pink);
+  border-radius: 50% 45% 55% 48% / 55% 50% 48% 52%;
+}
+
+/* GS syllabus chips (chalk-outlined) */
+.theme-chalk .chalk-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px;
+  border: 1.5px dashed rgb(244 241 232 / .45);
+  border-radius: 999px;
+  font-family: var(--font-hand); font-size: 1.05rem; line-height: 1.4;
+  color: var(--color-ink-soft);
+}
+.theme-chalk .chalk-chip > i { font-style: normal; color: var(--chalk-yellow); }
+
+/* FAQ rows */
+.theme-chalk .faq-row { border-top: 2px dashed var(--chalk-dash); }
+.theme-chalk .faq-list { border-bottom: 2px dashed var(--chalk-dash); }
+.theme-chalk .faq-q { font-family: var(--font-hand); font-size: 1.4rem; font-weight: 400; }
+.theme-chalk .faq-row[data-open="true"] .faq-q { color: var(--chalk-yellow); }
+
+/* ── Reading: news & articles written on the board ───────────── */
+.theme-chalk .doc-title { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; color: #FFFFFF; }
+.theme-chalk .doc-lede { color: var(--color-ink-soft); }
+.theme-chalk .doc-h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; color: var(--chalk-yellow); }
+.theme-chalk .doc-h3 { font-family: var(--font-hand); font-weight: 400; font-size: 1.45rem; color: var(--chalk-mint); }
+.theme-chalk .doc-note { color: var(--color-ink-muted); }
+.theme-chalk .doc-nav-link.is-active,
+.theme-chalk .doc-nav-link[aria-current] { color: var(--chalk-yellow); border-left-color: var(--chalk-yellow); }
+
+.theme-chalk .doc-prose {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  color: #F1EEE4;
+  text-shadow: 0 0 1px rgb(255 255 255 / .25);
+}
+.theme-chalk .doc-prose h2 { font-family: var(--font-display); font-weight: 800; color: var(--chalk-yellow); }
+.theme-chalk .doc-prose h3 { font-family: var(--font-hand); font-weight: 400; font-size: 1.5rem; color: var(--chalk-mint); }
+.theme-chalk .doc-prose h4 { color: var(--chalk-pink); font-weight: 400; }
+.theme-chalk .doc-prose strong,
+.theme-chalk .doc-prose b { color: var(--chalk-yellow); font-weight: 400; }
+.theme-chalk .doc-prose a { color: var(--chalk-yellow); text-decoration-color: rgb(255 216 77 / .5); }
+.theme-chalk .doc-prose li::marker { color: var(--chalk-yellow); }
+.theme-chalk .doc-prose blockquote { border-left: 3px dashed var(--chalk-pink); color: var(--color-ink-soft); }
+.theme-chalk .doc-prose mark,
+.theme-chalk .rich-editor-content mark { background: rgb(255 216 77 / .28); color: #FFFFFF; }
+.theme-chalk .doc-prose code { font-family: var(--font-label); font-size: .72em; background: rgb(255 255 255 / .08); color: var(--chalk-yellow); }
+.theme-chalk .doc-prose th { font-family: var(--font-ui); color: var(--chalk-mint); border-bottom: 2px solid var(--color-ink-soft); }
+.theme-chalk .doc-prose td { border-bottom: 1.5px dashed var(--chalk-dash); }
+.theme-chalk .doc-prose hr { height: 0; background: none; border-top: 2px dashed var(--chalk-dash); }
+/* Key points etc. set text-ink + size utilities; keep the chalk hand */
+.theme-chalk .doc-prose.text-ink { color: #FFFFFF; }
+
+/* The wood-framed board that wraps a reading column */
+.theme-chalk .chalk-reading {
+  position: relative;
+  padding: clamp(20px, 4vw, 44px);
+  border: clamp(6px, 1.2vw, 12px) solid var(--chalk-wood);
+  border-radius: 4px;
+  background:
+    radial-gradient(800px 400px at 30% 0%, rgb(255 255 255 / .045), transparent 65%),
+    var(--chalk-board-deep);
+  box-shadow: inset 0 0 70px rgb(0 0 0 / .4), 0 18px 30px rgb(0 0 0 / .3);
+}
+/* chalk tray under the board */
+.theme-chalk .chalk-reading::after {
+  content: "";
+  position: absolute;
+  left: 8%; right: 8%; bottom: calc(-1 * clamp(6px, 1.2vw, 12px) - 10px);
+  height: 10px;
+  border-radius: 0 0 6px 6px;
+  background: var(--chalk-wood-dark);
+}
+.theme-chalk .chalk-reading .ks-card { background: rgb(255 255 255 / .03); border: 1.5px dashed var(--chalk-dash); }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-chalk .chalk-note,
+  .theme-chalk .chalk-tilt-l,
+  .theme-chalk .chalk-tilt-r { transform: none; transition: none; }
+}
+}
+
+/* Unlayered so it beats the .text-ink-muted utility on the muted half of
+   chalkboard section titles. */
+.theme-chalk .section-title .text-ink-muted { color: var(--chalk-yellow); }
 
 /* ── Landing page: floating symbol animation ──────────── */
 @keyframes floatSym {
@@ -725,3 +1072,4 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
     background: hsl(var(--muted));
   }
 }
+

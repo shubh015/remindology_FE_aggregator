@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/use-auth-store';
 import { Logo } from '@/components/landing/Logo';
+import { chalkFontVars } from '@/app/chalk-fonts';
 
 export default function AuthLayout({
   children,
@@ -29,14 +30,14 @@ export default function AuthLayout({
   }, [isAuthenticated, needsOnboarding, postAuthRedirect, setPostAuthRedirect, router]);
 
   return (
-    <div className="theme-mono flex min-h-screen items-center justify-center p-6 bg-paper">
+    <div className={`theme-mono theme-chalk ${chalkFontVars} flex min-h-screen items-center justify-center p-6`}>
       <div className="w-full max-w-sm space-y-6">
         {/* Brand */}
         <div className="flex flex-col items-center space-y-2 text-center">
           <Link href="/" className="mb-1 inline-flex">
             <Logo size={36} variant="mono" />
           </Link>
-          <p className="text-xs text-ink-muted">
+          <p className="chalk-hand text-[1.1rem] text-[var(--chalk-mint)]">
             AI study tool for every exam &amp; every student
           </p>
         </div>

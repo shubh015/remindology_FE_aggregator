@@ -16,7 +16,7 @@ export function Logo({
   return (
     <div className="flex items-center gap-2.5 shrink-0">
       <div
-        className="flex items-center justify-center shrink-0 bg-ink text-paper rounded-[3px]"
+        className="brand-mark flex items-center justify-center shrink-0 bg-ink text-paper rounded-[3px]"
         style={{ width: size * 0.8, height: size * 0.8 }}
       >
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: size * 0.56, lineHeight: 1 }}>
@@ -25,7 +25,7 @@ export function Logo({
       </div>
       {wordmark && (
         <span
-          className="text-ink uppercase"
+          className="brand-word text-ink uppercase whitespace-nowrap"
           style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '1.25rem', letterSpacing: '0.18em', lineHeight: 1 }}
         >
           Remindology

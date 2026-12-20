@@ -57,7 +57,7 @@ export function Pricing() {
       {PLANS.map(plan => (
         <div
           key={plan.name}
-          className={`card-quiet relative p-7 sm:p-8 flex flex-col ${plan.highlight ? 'border-ink' : ''}`}
+          className={`card-quiet chalk-paper relative p-7 sm:p-8 flex flex-col ${plan.highlight ? 'border-ink chalk-paper-yellow chalk-tilt-r' : 'chalk-tilt-l'}`}
           // .card-quiet is unlayered CSS and outranks the border-ink utility, so pin the featured border inline.
           style={plan.highlight ? { borderColor: 'var(--color-ink)' } : undefined}
         >
@@ -69,11 +69,11 @@ export function Pricing() {
           )}
 
           <div className="mb-6">
-            <p className="font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted mb-3">
+            <p className="chalk-hand text-[1.75rem] leading-none text-ink mb-3">
               {plan.name}
             </p>
             <div className="flex items-end gap-2 mb-3">
-              <span className="font-display font-light text-5xl leading-none text-ink">
+              <span className="font-display font-extrabold text-5xl leading-none text-ink">
                 {plan.price}
               </span>
               <span className="text-sm text-ink-muted mb-1">

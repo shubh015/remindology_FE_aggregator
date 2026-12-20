@@ -14,11 +14,12 @@ import { ImportantBanner } from '@/components/landing/ImportantBanner';
 import { OCRCopyCheckShowcase } from '@/components/landing/OCRCopyCheckShowcase';
 import { UPSCPrepGrid } from '@/components/landing/UPSCPrepGrid';
 import { Logo } from '@/components/landing/Logo';
+import { chalkFontVars } from './chalk-fonts';
 
-// Minimal monochrome theme: near-black ink on neutral paper with one gold
-// accent used sparingly. All tokens and utility classes (.eyebrow,
-// .section-title, .btn-ink, .card-quiet, ...) live under `.theme-mono` in
-// globals.css.
+// Chalkboard theme: `.theme-chalk` layers on top of `.theme-mono`, re-mapping
+// the same tokens and utility classes (.eyebrow, .section-title, .btn-ink,
+// .card-quiet, ...) to a green-board / wood-frame / chalk-yellow palette.
+// See the ".theme-chalk" block in globals.css and ./chalk-fonts.ts.
 
 function SectionHeader({
   eyebrow,
@@ -74,15 +75,15 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="theme-mono relative min-h-screen">
+    <div className={`theme-mono theme-chalk ${chalkFontVars} relative min-h-screen`}>
 
       {/* Floating "important update" card, shown only when an admin has flagged an article */}
       <ImportantBanner />
 
       {/* ═══ ANNOUNCEMENT (scrolls away) + FLOATING NAV ══════════ */}
-      <div className="bg-ink text-paper">
+      <div className="chalk-wood">
         <div className="ks-container flex items-center justify-center gap-3 h-9 text-center">
-          <p className="text-[13px] text-paper/80 m-0">
+          <p className="text-[13px] text-ink-soft m-0">
             <span className="hidden sm:inline">
               Built for UPSC CSE, SSC &amp; State PSCs. K-12, JEE &amp; NEET on the roadmap.
             </span>
@@ -90,7 +91,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/signup"
-            className="shrink-0 text-[13px] font-medium text-paper underline underline-offset-[3px] decoration-paper/40 hover:decoration-gold transition-colors"
+            className="shrink-0 text-[13px] font-medium text-ink underline underline-offset-[3px] decoration-gold/60 hover:decoration-gold transition-colors"
           >
             Try free →
           </Link>
@@ -112,10 +113,10 @@ export default function LandingPage() {
                 </span>
 
                 <h1 className="display-title max-w-[9em]">
-                  Your personal learning intelligence.
+                  Your personal <span className="chalk-underline">learning intelligence.</span>
                 </h1>
 
-                <p className="m-0 max-w-[52ch] text-ink-soft" style={{ fontWeight: 300, lineHeight: 1.6 }}>
+                <p className="m-0 max-w-[52ch] text-ink-soft text-[1.125rem]" style={{ lineHeight: 1.6 }}>
                   Upload any chapter and get instant summaries, revision notes, MCQs and answer
                   evaluation. Coaching-level prep, without the fees.
                 </p>
@@ -137,33 +138,52 @@ export default function LandingPage() {
                     { v: 'Free', l: 'To start' },
                   ].map(s => (
                     <div key={s.l} className="grid gap-1.5">
-                      <dt className="order-2 font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted">{s.l}</dt>
-                      <dd className="order-1 m-0 font-display font-light text-[2.25rem] leading-none text-ink">{s.v}</dd>
+                      <dt className="order-2 chalk-hand text-[1.05rem] text-ink-muted">{s.l}</dt>
+                      <dd className="order-1 m-0 font-display font-extrabold text-[2.25rem] leading-none text-gold">{s.v}</dd>
                     </div>
                   ))}
                 </dl>
+
+                <ul className="flex flex-wrap justify-center lg:justify-start gap-2 list-none p-0 m-0" aria-label="Syllabus covered">
+                  {['GS I · History & Geography', 'GS II · Polity & IR', 'GS III · Economy & Env', 'GS IV · Ethics', 'Daily Current Affairs'].map(c => (
+                    <li key={c} className="chalk-chip"><i aria-hidden="true">✓</i>{c}</li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="w-full min-w-0 max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end">
+              <div className="chalk-paper chalk-note w-full min-w-0 max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end">
                 <HeroPreview />
               </div>
             </div>
 
-            {/* Proof strip: three quiet columns divided by rules */}
-            <div className="grid sm:grid-cols-3 mt-20 border-y border-rule divide-y sm:divide-y-0 sm:divide-x divide-rule">
-              <div className="py-6 sm:pr-8 grid gap-1">
-                <span className="card-title">Start for free</span>
+            {/* Chalk equation: what a single upload turns into */}
+            <p className="chalk-eq text-center mt-20 mb-0">
+              <span className="chalk-circle">1 chapter</span>
+              <span className="op">=</span><b>1 summary</b>
+              <span className="op">+</span><b>4 revision notes</b>
+              <span className="op">+</span><b>5 MCQs</b>
+              <span className="op">+</span><b>6 key topics</b>
+              <span className="op">→</span>in under 10 seconds
+            </p>
+
+            {/* Proof notes pinned to the board */}
+            <div className="grid sm:grid-cols-3 gap-8 mt-14">
+              <div className="chalk-paper chalk-tilt-l relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
+                <span className="chalk-pin" aria-hidden="true" />
+                <span className="card-title chalk-hand text-[1.5rem]!">Start for free</span>
                 <span className="text-sm text-ink-muted">No credit card. First study kit in seconds.</span>
                 <Link href="/signup" className="ks-link text-sm font-medium mt-2 justify-self-start">
                   Create an account →
                 </Link>
               </div>
-              <div className="py-6 sm:px-8 grid gap-1">
-                <span className="card-title">14 AI study tools</span>
+              <div className="chalk-paper chalk-paper-yellow chalk-tilt-r relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
+                <span className="chalk-pin" aria-hidden="true" />
+                <span className="card-title chalk-hand text-[1.5rem]!">14 AI study tools</span>
                 <span className="text-sm text-ink-muted">One upload does it all: notes, MCQs, topics and more.</span>
               </div>
-              <div className="py-6 sm:pl-8 grid gap-1">
-                <span className="card-title">General Studies &amp; Current Affairs</span>
+              <div className="chalk-paper chalk-tilt-l relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
+                <span className="chalk-pin" aria-hidden="true" />
+                <span className="card-title chalk-hand text-[1.5rem]!">General Studies &amp; Current Affairs</span>
                 <span className="text-sm text-ink-muted">Free to read, updated daily.</span>
               </div>
             </div>
@@ -179,7 +199,9 @@ export default function LandingPage() {
               muted="Get study tools."
               lead="No formatting required. No prompt engineering. Select an exam type below and watch it work."
             />
-            <ProductDemo />
+            <div className="chalk-paper">
+              <ProductDemo />
+            </div>
           </div>
         </section>
 
@@ -245,11 +267,13 @@ export default function LandingPage() {
                 { n: '01', title: 'Paste your material', desc: 'Drop in any chapter, article, or notes. Text from any subject and any exam.' },
                 { n: '02', title: 'AI builds your study kit', desc: 'Summaries, revision notes, MCQs, and key topics, all in under 10 seconds.' },
                 { n: '03', title: 'Study and revise', desc: 'Everything is saved in your dashboard. Search and revisit any time before your exam.' },
-              ].map(step => (
-                <li key={step.n} className="grid gap-3 pt-6 border-t border-ink">
-                  <span className="font-label text-[11px] tracking-[0.14em] text-ink-muted">{step.n}</span>
+              ].map((step, i) => (
+                <li key={step.n} className="chalk-step grid gap-3 pt-6">
+                  <span className="chalk-step-num" style={{ color: ['var(--chalk-yellow)', 'var(--chalk-mint)', 'var(--chalk-pink)'][i] }}>
+                    {Number(step.n)}
+                  </span>
                   <h3 className="card-title m-0">{step.title}</h3>
-                  <p className="m-0 text-[15px] text-ink-muted" style={{ lineHeight: 1.7 }}>{step.desc}</p>
+                  <p className="m-0 text-[16px] text-ink-soft" style={{ lineHeight: 1.7 }}>{step.desc}</p>
                 </li>
               ))}
             </ol>
@@ -272,7 +296,7 @@ export default function LandingPage() {
         </section>
 
         {/* ═══ STATS STRIP ════════════════════════════════════════ */}
-        <section className="bg-paper-deep border-y border-rule">
+        <section className="chalk-wood chalk-ledge">
           <div className="ks-container py-14">
             <dl className="grid grid-cols-2 md:grid-cols-4 gap-10">
               {[
@@ -282,8 +306,8 @@ export default function LandingPage() {
                 { v: '3', l: 'Exam families supported' },
               ].map(s => (
                 <div key={s.l} className="grid gap-2">
-                  <dt className="order-2 text-sm text-ink-muted leading-snug">{s.l}</dt>
-                  <dd className="order-1 m-0 font-display font-extralight text-[3.25rem] leading-none text-ink">{s.v}</dd>
+                  <dt className="order-2 leading-snug">{s.l}</dt>
+                  <dd className="order-1 m-0 text-[3.25rem] leading-none">{s.v}</dd>
                 </div>
               ))}
             </dl>
@@ -339,13 +363,13 @@ export default function LandingPage() {
         {/* ═══ CTA ════════════════════════════════════════════════ */}
         <section className="ks-section">
           <div className="ks-container">
-            <div className="grid justify-items-center text-center gap-6 py-6">
+            <div className="chalk-frame grid justify-items-center text-center gap-6 py-14 px-6 sm:px-10">
               <span className="eyebrow">
                 <span className="eyebrow-dot" aria-hidden="true" />
                 Students across India are already using it
               </span>
               <h2 className="display-title max-w-[12em]">Ready to study smarter?</h2>
-              <p className="section-lead max-w-[46ch] text-ink-muted">
+              <p className="section-lead max-w-[46ch]">
                 Upload your first piece of study material and get a summary, revision notes,
                 and MCQs in seconds, for free.
               </p>
@@ -359,7 +383,7 @@ export default function LandingPage() {
       </main>
 
       {/* ═══ FOOTER ═════════════════════════════════════════════ */}
-      <footer className="bg-paper-deep border-t border-rule">
+      <footer className="chalk-wood" style={{ borderTop: '6px solid var(--chalk-wood-dark)' }}>
         <div className="ks-container py-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-12 mb-14">
             <div className="sm:col-span-2 lg:col-span-2 grid gap-5 content-start">

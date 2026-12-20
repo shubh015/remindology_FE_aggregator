@@ -183,7 +183,7 @@ export function GSArticleDetailClient() {
         <div className="grid lg:grid-cols-[minmax(0,1fr)_240px] gap-12 items-start">
 
           {/* ── Main article ── */}
-          <article className="min-w-0 max-w-[68ch] space-y-12">
+          <article className="chalk-reading min-w-0 max-w-[820px] space-y-12">
 
             {/* Mobile table of contents — the sidebar version is desktop-only */}
             {tocItems.length > 1 && (

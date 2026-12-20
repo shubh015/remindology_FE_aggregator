@@ -1,5 +1,6 @@
 import { PublicHeader } from '@/components/landing/PublicHeader';
 import { PublicFooter } from '@/components/landing/PublicFooter';
+import { chalkFontVars } from '@/app/chalk-fonts';
 
 /**
  * Shared shell for every public route (current-affairs, courses,
@@ -14,7 +15,7 @@ export function PublicLayout({
   tagline: string;
 }) {
   return (
-    <div className="theme-mono relative min-h-screen bg-paper text-ink-soft">
+    <div className={`theme-mono theme-chalk ${chalkFontVars} relative min-h-screen text-ink-soft`}>
       <PublicHeader />
       {children}
       <PublicFooter tagline={tagline} />

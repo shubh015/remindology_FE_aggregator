@@ -8,18 +8,18 @@ export function FAQAccordion() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <div className="max-w-3xl mx-auto border-b border-rule">
+    <div className="faq-list max-w-3xl mx-auto border-b border-rule">
       {FAQS.map((faq, i) => {
         const isOpen = open === i;
         return (
-          <div key={i} className="border-t border-rule">
+          <div key={i} className="faq-row border-t border-rule" data-open={isOpen}>
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}
               aria-expanded={isOpen}
               className="w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer bg-transparent border-0"
             >
-              <span className="text-[17px] font-medium leading-snug text-ink">
+              <span className="faq-q text-[1.4rem] font-medium leading-snug text-ink">
                 {faq.q}
               </span>
               <ChevronDown
@@ -30,7 +30,7 @@ export function FAQAccordion() {
 
             {isOpen && (
               <div className="pb-6 pr-10">
-                <p className="text-[15px] leading-[1.7] text-ink-muted">
+                <p className="text-[16px] leading-[1.7] text-ink-soft">
                   {faq.a}
                 </p>
               </div>

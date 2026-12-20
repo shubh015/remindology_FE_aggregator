@@ -28,7 +28,7 @@ export function MobileNav(props: { variant?: 'default' | 'mono' } = {}) {
   }, []);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         onClick={() => setOpen(o => !o)}
         className={'h-9 w-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-paper-deep text-ink'}
