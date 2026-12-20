@@ -35,22 +35,29 @@ export function NavAuthButtons({ onNavigate }: Props = {}) {
 
   if (isAuthenticated && user) {
     return (
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 bg-paper-gray text-ink border border-rule">
-            {initials(user.name)}
-          </div>
-          <span className="text-sm font-medium hidden lg:block truncate max-w-28 text-ink">
-            {user.name.split(' ')[0]}
-          </span>
+      // Compact on purpose: avatar + Dashboard + icon-only logout so the
+      // logged-in state fits inside the pill nav at every breakpoint.
+      <div className="flex items-center gap-2 shrink-0">
+        <div
+          className="h-8 w-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 bg-paper-gray text-ink border border-rule"
+          title={user.name}
+        >
+          {initials(user.name)}
         </div>
+        <span className="text-sm font-medium hidden 2xl:block truncate max-w-24 text-ink">
+          {user.name.split(' ')[0]}
+        </span>
         <Link href="/dashboard" onClick={onNavigate} className="btn-ink btn-sm rounded-full hidden md:inline-flex">
           <LayoutDashboard className="h-3.5 w-3.5" />
           Dashboard
         </Link>
-        <button onClick={handleLogout} className="btn-outline btn-sm rounded-full hidden md:inline-flex">
-          <LogOut className="h-3.5 w-3.5" />
-          Log out
+        <button
+          onClick={handleLogout}
+          className="hidden md:inline-flex h-9 w-9 items-center justify-center rounded-full border border-rule-strong text-ink transition-colors hover:border-ink cursor-pointer bg-transparent"
+          aria-label="Log out"
+          title="Log out"
+        >
+          <LogOut className="h-4 w-4" />
         </button>
       </div>
     );

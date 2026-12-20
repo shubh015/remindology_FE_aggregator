@@ -24,9 +24,10 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 px-[clamp(12px,3vw,24px)] pt-3 pointer-events-none">
       <div
-        className="pointer-events-auto relative mx-auto max-w-[1200px] h-14 flex items-center justify-between gap-4 rounded-full border border-rule shadow-lift-2 pl-5 pr-2.5 sm:pr-3"
+        className="public-nav pointer-events-auto relative mx-auto max-w-[1200px] h-14 flex items-center justify-between gap-4 rounded-full border border-rule shadow-lift-2 pl-5 pr-2.5 sm:pr-3"
         style={{
-          background: 'color-mix(in oklch, var(--color-paper-raised) 88%, transparent)',
+          // --nav-bg lets a page theme (e.g. .theme-chalk) re-skin the bar
+          background: 'var(--nav-bg, color-mix(in oklch, var(--color-paper-raised) 88%, transparent))',
           backdropFilter: 'blur(14px) saturate(1.2)',
           WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
         }}
@@ -37,7 +38,7 @@ export function PublicHeader() {
         </Link>
 
         {/* Centre nav */}
-        <nav className="hidden lg:flex items-center gap-[clamp(16px,2vw,30px)]">
+        <nav className="hidden xl:flex items-center gap-[clamp(14px,1.6vw,26px)]">
           {PRIMARY_LINKS.map(([label, href]) => (
             <Link key={label} href={href} className="nav-link text-[0.9rem]! whitespace-nowrap">
               {label}
