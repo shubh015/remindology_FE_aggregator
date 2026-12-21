@@ -100,10 +100,10 @@ export function HeroPreview() {
   return (
     <div
       style={{ opacity: cardVisible ? 1 : 0 }}
-      className="relative rounded-lg overflow-hidden bg-paper-raised border border-rule shadow-lift-2 transition-opacity duration-200 ease-out"
+      className="slate-window relative rounded-lg overflow-hidden bg-paper-raised border border-rule shadow-lift-2 transition-opacity duration-200 ease-out"
     >
       {/* Browser bar */}
-      <div className="flex items-center gap-2 px-4 py-3 bg-paper-deep border-b border-rule">
+      <div className="slate-bar flex items-center gap-2 px-4 py-3 bg-paper-deep border-b border-rule">
         <div className="flex gap-1.5">
           {[0, 1, 2].map(ci => (
             <div key={ci} className="h-2.25 w-2.25 rounded-full bg-paper-gray border border-rule-strong" />
@@ -129,7 +129,7 @@ export function HeroPreview() {
           </div>
 
           <div
-            className="text-[10px] leading-relaxed rounded-md p-3 bg-paper border border-rule text-ink"
+            className="slate-text slate-box text-[10px] leading-relaxed rounded-md p-3 bg-paper border border-rule text-ink"
             style={{ minHeight: 74 }}
           >
             {displayText}
@@ -200,7 +200,7 @@ export function HeroPreview() {
                 i < revealedItems ? (
                   <div
                     key={`${subjectIdx}-${i}`}
-                    className="flex items-center justify-between px-3 py-1.5 rounded-md bg-paper border border-rule"
+                    className="slate-box flex items-center justify-between px-3 py-1.5 rounded-md bg-paper border border-rule"
                     style={{
                       animationName: 'slideReveal',
                       animationDuration: '0.2s',
@@ -208,10 +208,10 @@ export function HeroPreview() {
                       animationFillMode: 'both',
                     }}
                   >
-                    <span className="text-[10px] text-ink">
+                    <span className="slate-text slate-item text-[10px] text-ink">
                       {item.icon} {item.label}
                     </span>
-                    <span className="text-[9px] font-semibold text-ink-muted">
+                    <span className="slate-done text-[9px] font-semibold text-ink-muted">
                       ✓ Done
                     </span>
                   </div>

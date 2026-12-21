@@ -401,14 +401,14 @@ export function FeatureShowcase() {
   return (
     <>
       {/* ── Mobile — flicker-free manual carousel, no auto-rotate/IntersectionObserver ── */}
-      <div className="md:hidden card-quiet p-4 overflow-hidden">
+      <div className="slate-window slate-showcase md:hidden card-quiet p-4 overflow-hidden">
         <MobileFeatureCarousel items={FEATURES} renderMockup={(id) => <Mockup id={id as FeatureId} />} />
       </div>
 
       {/* ── Desktop — auto-rotating tabs with progress bar ── */}
       <div
         ref={containerRef}
-        className="hidden md:block card-quiet overflow-hidden"
+        className="slate-window slate-showcase hidden md:block card-quiet overflow-hidden"
       >
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes rmProgressSweepFS {

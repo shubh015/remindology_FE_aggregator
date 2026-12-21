@@ -166,9 +166,9 @@ export function ProductDemo() {
       </div>
 
       {/* Browser chrome card */}
-      <div className="rounded-lg overflow-hidden border border-rule shadow-lift-2 bg-paper-raised">
+      <div className="slate-window rounded-lg overflow-hidden border border-rule shadow-lift-2 bg-paper-raised">
         {/* Fake browser bar */}
-        <div className="flex items-center gap-2 px-5 py-3 bg-paper-deep border-b border-rule">
+        <div className="slate-bar flex items-center gap-2 px-5 py-3 bg-paper-deep border-b border-rule">
           {[0, 1, 2].map(i => (
             <div key={i} className="h-2.75 w-2.75 rounded-full bg-paper-gray border border-rule-strong" />
           ))}
@@ -192,7 +192,7 @@ export function ProductDemo() {
             </div>
 
             <div
-              className="rounded-md p-4 text-sm leading-relaxed bg-paper border border-rule text-ink transition-opacity duration-200 ease-out"
+              className="slate-text slate-box rounded-md p-4 text-sm leading-relaxed bg-paper border border-rule text-ink transition-opacity duration-200 ease-out"
               style={{ opacity: inputVisible ? 1 : 0 }}
             >
               {demo.input}
@@ -266,21 +266,21 @@ export function ProductDemo() {
                 {/* Tab content — fixed minHeight prevents layout shift when switching tabs */}
                 <div className="flex-1" style={{ minHeight: 230 }}>
                   {activeTab === 'summary' && (
-                    <div className="rounded-md p-4 bg-paper border border-rule">
+                    <div className="slate-box rounded-md p-4 bg-paper border border-rule">
                       <div className="flex items-center gap-2 mb-2">
                         <Brain className="h-3.5 w-3.5 text-ink" />
                         <span className="font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                           AI Summary
                         </span>
                       </div>
-                      <p className="text-xs leading-relaxed text-ink">
+                      <p className="slate-text text-xs leading-relaxed text-ink">
                         {demo.summary}
                       </p>
                     </div>
                   )}
 
                   {activeTab === 'notes' && (
-                    <div className="rounded-md p-4 bg-paper border border-rule">
+                    <div className="slate-box rounded-md p-4 bg-paper border border-rule">
                       <div className="flex items-center gap-2 mb-3">
                         <BookOpen className="h-3.5 w-3.5 text-ink" />
                         <span className="font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted">
@@ -289,7 +289,7 @@ export function ProductDemo() {
                       </div>
                       <ul className="space-y-2">
                         {demo.notes.map((note, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-ink">
+                          <li key={i} className="slate-text flex items-start gap-2 text-xs text-ink">
                             <span className="shrink-0 font-semibold text-ink-faint" style={{ lineHeight: 1.6 }}>
                               •
                             </span>
@@ -301,14 +301,14 @@ export function ProductDemo() {
                   )}
 
                   {activeTab === 'mcq' && (
-                    <div className="rounded-md p-4 bg-paper border border-rule">
+                    <div className="slate-box rounded-md p-4 bg-paper border border-rule">
                       <div className="flex items-center gap-2 mb-3">
                         <FileText className="h-3.5 w-3.5 text-ink" />
                         <span className="font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                           Practice MCQ
                         </span>
                       </div>
-                      <p className="text-xs font-semibold mb-3 text-ink">
+                      <p className="slate-text text-xs font-semibold mb-3 text-ink">
                         {demo.mcq.q}
                       </p>
                       <div className="space-y-2">
@@ -332,7 +332,7 @@ export function ProductDemo() {
                               >
                                 {String.fromCharCode(65 + i)}
                               </span>
-                              <span className="flex-1">{opt}</span>
+                              <span className="slate-text flex-1">{opt}</span>
                               {isCorrect && (
                                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-ink" aria-label="Correct answer" />
                               )}
