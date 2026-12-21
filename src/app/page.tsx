@@ -151,7 +151,7 @@ export default function LandingPage() {
                 </ul>
               </div>
 
-              <div className="chalk-paper chalk-note w-full min-w-0 max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end">
+              <div className="chalk-slate w-full min-w-0 max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end">
                 <HeroPreview />
               </div>
             </div>
@@ -199,7 +199,7 @@ export default function LandingPage() {
               muted="Get study tools."
               lead="No formatting required. No prompt engineering. Select an exam type below and watch it work."
             />
-            <div className="chalk-paper">
+            <div className="chalk-slate">
               <ProductDemo />
             </div>
           </div>
@@ -217,7 +217,9 @@ export default function LandingPage() {
               muted="One upload."
               lead="Everything a student needs to turn passive reading into active exam prep, rotating below automatically."
             />
-            <FeatureShowcase />
+            <div className="chalk-slate">
+              <FeatureShowcase />
+            </div>
           </div>
         </section>
 
@@ -230,7 +232,9 @@ export default function LandingPage() {
               muted="A full exam OS."
               lead="Eight new tools, from a daily streak challenge to a 30-day AI study plan. Click any feature to see a live preview."
             />
-            <NewFeatureShowcase />
+            <div className="chalk-slate">
+              <NewFeatureShowcase />
+            </div>
             <div className="mt-12">
               <Link href="/signup" className="btn-ink">
                 Try all 8 features free

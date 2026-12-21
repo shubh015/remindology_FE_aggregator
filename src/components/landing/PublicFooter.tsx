@@ -10,7 +10,7 @@ const FOOTER_LINKS = [
 /** Shared footer for all public pages. `tagline` is the only per-section copy. */
 export function PublicFooter({ tagline }: { tagline: string }) {
   return (
-    <footer className="chalk-wood bg-paper-deep border-t border-rule" style={{ borderTop: '6px solid var(--chalk-wood-dark)' }}>
+    <footer className="chalk-wood border-t border-rule" style={{ borderTop: '6px solid var(--chalk-wood-dark)' }}>
       <div className="ks-container py-14">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 mb-10">
           <div className="sm:col-span-2 grid gap-4 content-start">

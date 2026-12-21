@@ -537,8 +537,8 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
   --color-paper-gray: #2D3F36;
   --color-ink: #FFFFFF;
   --color-ink-soft: #CFD8D2;
-  --color-ink-muted: #A9B5AE;
-  --color-ink-faint: #7F918A;
+  --color-ink-muted: #CAD5CE;
+  --color-ink-faint: #AEBDB5;
   --color-rule: rgb(244 241 232 / 0.13);
   --color-rule-strong: rgb(244 241 232 / 0.24);
   --color-edge: rgb(244 241 232 / 0.55);
@@ -569,7 +569,7 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
   --secondary: 150 15% 22%;
   --secondary-foreground: 45 33% 93%;
   --muted: 150 15% 20%;
-  --muted-foreground: 145 8% 68%;
+  --muted-foreground: 145 10% 80%;
   --accent: 150 15% 24%;
   --accent-foreground: 45 33% 93%;
   --border: 150 10% 30%;
@@ -860,6 +860,91 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
 /* Unlayered so it beats the .text-ink-muted utility on the muted half of
    chalkboard section titles. */
 .theme-chalk .section-title .text-ink-muted { color: var(--chalk-yellow); }
+
+/* ── Chalk slate: app-window demos drawn as mini blackboards ─────────
+   Unlayered on purpose so it outranks the tiny text-[10px]/text-xs
+   utilities inside HeroPreview / ProductDemo. Hooks: .slate-window,
+   .slate-bar, .slate-box, .slate-text. */
+.theme-chalk .chalk-slate .slate-window {
+  position: relative;
+  border: 10px solid var(--chalk-wood);
+  border-radius: 6px;
+  background:
+    radial-gradient(600px 300px at 25% 0%, rgb(255 255 255 / .05), transparent 65%),
+    var(--chalk-board-deep);
+  box-shadow: inset 0 0 50px rgb(0 0 0 / .45), 0 22px 36px rgb(0 0 0 / .4);
+}
+.theme-chalk .chalk-slate .slate-bar {
+  background: var(--chalk-wood-dark);
+  border-bottom: 0;
+  --color-ink-faint: var(--chalk-wood-text);
+  --color-paper-gray: var(--chalk-wood);
+}
+.theme-chalk .chalk-slate .slate-window .border-rule { border-color: rgb(244 241 232 / .16); }
+
+/* Hard-coded alert red (oklch 52%) is too dark on the board: use pink chalk */
+.theme-chalk [class*="text-[oklch(52%"] { color: #F4A6A6; }
+.theme-chalk [class*="border-[oklch(52%"] { border-color: rgb(244 166 166 / .5); }
+.theme-chalk .ks-tag-alert { color: #F4A6A6; border-color: rgb(244 166 166 / .4); background: rgb(244 166 166 / .1); }
+.theme-chalk .chalk-slate .slate-window .border-r,
+.theme-chalk .chalk-slate .slate-window .border-b { border-style: dashed; border-color: var(--chalk-dash); }
+.theme-chalk .chalk-slate .slate-box {
+  background: rgb(255 255 255 / .035);
+  border: 1.5px dashed rgb(244 241 232 / .28);
+}
+.theme-chalk .chalk-slate .slate-text {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: #F4F1E8;
+  text-shadow: 0 0 1px rgb(255 255 255 / .3);
+}
+.theme-chalk .chalk-slate .slate-window .slate-text.slate-box { font-size: 1.2rem; }
+.theme-chalk .chalk-slate .slate-item { font-size: 1.05rem; }
+.theme-chalk .chalk-slate .slate-done { color: var(--chalk-mint); font-size: .7rem; }
+/* hero preview is narrower: keep chalk legible but compact */
+.theme-chalk .chalk-slate .h-115 .slate-text.slate-box,
+.theme-chalk .chalk-slate .sm\:h-75 .slate-text.slate-box { font-size: 1.02rem; line-height: 1.4; }
+/* active tab / exam pill / correct answer read as yellow chalk */
+.theme-chalk .chalk-slate .slate-window .shadow-lift-1 { background: var(--chalk-yellow); color: var(--chalk-board); box-shadow: none; }
+.theme-chalk .chalk-slate .slate-window .border-ink { border-color: var(--chalk-yellow); border-style: solid; }
+.theme-chalk .chalk-slate .slate-window .bg-ink { background: var(--chalk-yellow); }
+.theme-chalk .chalk-slate .slate-window .lucide { color: var(--chalk-yellow); }
+.theme-chalk .chalk-slate button.bg-ink { background: var(--chalk-yellow); border-color: var(--chalk-yellow); color: var(--chalk-board); }
+.theme-chalk .chalk-slate button.bg-transparent.text-ink-muted { color: var(--color-ink-soft); }
+
+/* Showcase boards ("Six tools", "Beyond notes"): whole panel is chalk.
+   Paper tokens become shades of the board so bg-paper* panels read as
+   slate, and the many tiny text sizes are bumped for the hand font. */
+.theme-chalk .chalk-slate .slate-showcase {
+  --color-paper: #17221D;
+  --color-paper-raised: #1C2923;
+  --color-paper-deep: #131D18;
+  --color-paper-gray: #2A3A32;
+  font-family: var(--font-hand);
+  color: #F4F1E8;
+}
+.theme-chalk .chalk-slate .slate-showcase .card-quiet { border: 1.5px dashed rgb(244 241 232 / .25); box-shadow: none; }
+.theme-chalk .chalk-slate .slate-showcase .card-quiet.is-interactive:hover { border-color: var(--chalk-yellow); }
+.theme-chalk .chalk-slate .slate-showcase .card-quiet.border-ink { border: 2px solid var(--chalk-yellow); background: rgb(255 216 77 / .08); }
+.theme-chalk .chalk-slate .slate-showcase .card-title { font-family: var(--font-hand); font-weight: 400; font-size: 1.3rem; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[8px\] { font-size: 10px; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[9px\] { font-size: 11px; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[10px\] { font-size: 14px; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[11px\] { font-size: 15px; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[12px\] { font-size: 16px; }
+.theme-chalk .chalk-slate .slate-showcase .text-xs { font-size: 16px; line-height: 1.4; }
+.theme-chalk .chalk-slate .slate-showcase .text-sm { font-size: 18px; }
+.theme-chalk .chalk-slate .slate-showcase .text-\[14px\] { font-size: 18px; }
+/* mono labels stay mono but don't get the hand-font bump */
+.theme-chalk .chalk-slate .slate-showcase .font-label { font-size: 10px; }
+.theme-chalk .chalk-slate .slate-showcase .eyebrow { font-size: 1.25rem; }
+.theme-chalk .chalk-slate .slate-showcase .text-ink-muted { color: #CAD5CE; }
+.theme-chalk .chalk-slate .slate-showcase .bg-gold { background: var(--chalk-yellow); }
+
+/* Small mono labels: a touch heavier so they don't fade on the board */
+.theme-chalk .font-label { font-weight: 500; }
 
 /* ── Landing page: floating symbol animation ──────────── */
 @keyframes floatSym {
