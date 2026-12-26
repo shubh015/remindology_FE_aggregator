@@ -21,6 +21,7 @@ export interface PublishArticleInput {
   mainsAngle?: string;
   sourceName?: string;
   sourceUrl?: string;
+  runAiAnalysis?: boolean;
 }
 
 type Raw = Record<string, unknown>;
@@ -158,6 +159,13 @@ export const currentAffairsService = {
   async publishDraft(id: string): Promise<CurrentAffairsArticle> {
     const response = await apiClient.patch<ApiResponse<Raw>>(`/current-affairs/${id}/publish`);
     return normalize(response.data.data);
+  },
+
+  // Replaces the article's practice MCQs with a fresh AI-generated set.
+  // Also the way to add MCQs to a draft created with runAiAnalysis=false.
+  async regenerateMcqs(id: string): Promise<PracticeQuestion[]> {
+    const response = await apiClient.patch<ApiResponse<unknown>>(`/current-affairs/${id}/regenerate-mcqs`);
+    return asTypedArray<PracticeQuestion>(response.data.data);
   },
 
   async setImportant(id: string, isImportant: boolean): Promise<CurrentAffairsArticle> {
