@@ -1158,3 +1158,19 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
   }
 }
 
+/* ── Current affairs: brighter, larger secondary text ───────────
+   Scoped to .digest-page (current-affairs/layout.tsx) so other pages
+   and the cream .chalk-paper cards keep their own values. */
+.theme-chalk .digest-page {
+  --color-ink-soft: #EEF3EF;
+  --color-ink-muted: #EEF3EF;
+  --text-xs: 0.875rem;
+}
+.digest-page .doc-lede { font-weight: 500; }
+.digest-page .font-label { font-size: .8125rem; letter-spacing: .05em; font-weight: 600; }
+.digest-page .ks-card-meta { font-size: .8125rem; letter-spacing: .05em; font-weight: 600; }
+.digest-page .ks-tag { font-size: .75rem; letter-spacing: .04em; font-weight: 600; }
+.digest-page .ks-card-link { font-size: .875rem; font-weight: 600; }
+.digest-page .ks-card-desc { font-size: .9375rem; }
+.digest-page .chip { font-size: .875rem; }
+.digest-page .line-clamp-1 { font-size: .9375rem; font-weight: 500; }
