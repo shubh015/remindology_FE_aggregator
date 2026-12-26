@@ -422,6 +422,8 @@ export default function AdminCurrentAffairsPage() {
 
   const [activeTab,   setActiveTab]   = useState<TabId>('new');
   const [form,        setForm]        = useState({ ...EMPTY_FORM });
+  // Kept outside EMPTY_FORM so the admin's choice survives the form reset after each article.
+  const [runAiAnalysis, setRunAiAnalysis] = useState(true);
   const [deleteTarget,      setDeleteTarget]      = useState<{ id: string; title: string } | null>(null);
   const [rejectTarget,      setRejectTarget]      = useState<{ id: string; title: string } | null>(null);
   const [publishingDraftId, setPublishingDraftId] = useState<string | null>(null);
@@ -456,10 +458,15 @@ export default function AdminCurrentAffairsPage() {
       mainsAngle:    form.mainsAngle  || undefined,
       sourceName:    form.sourceName  || undefined,
       sourceUrl:     form.sourceUrl   || undefined,
+      runAiAnalysis,
     }),
     onSuccess: () => {
-      showToast('success', 'Article published! AI processing complete.');
+      showToast('success', runAiAnalysis
+        ? 'Draft created! AI processing complete — review it in Drafts.'
+        : 'Draft created without AI analysis — review it in Drafts.');
       setForm({ ...EMPTY_FORM });
+      // The backend saves new articles as drafts, so the Drafts tab is what changes.
+      qc.invalidateQueries({ queryKey: ['admin', 'current-affairs', 'drafts'] });
       qc.invalidateQueries({ queryKey: ['admin', 'current-affairs', 'recent'] });
       qc.invalidateQueries({ queryKey: ['current-affairs'] });
     },
@@ -627,7 +634,9 @@ export default function AdminCurrentAffairsPage() {
                 <Textarea
                   value={form.content}
                   onChange={(e) => set('content', e.target.value)}
-                  placeholder="Paste the full article text here. AI will auto-generate summary, key facts, and exam relevance…"
+                  placeholder={runAiAnalysis
+                    ? 'Paste the full article text here. AI will auto-generate summary, key facts, and exam relevance…'
+                    : 'Paste the full article text here. It will be saved exactly as written.'}
                   rows={8}
                   required
                   disabled={publishMutation.isPending}
@@ -721,11 +730,29 @@ export default function AdminCurrentAffairsPage() {
                 />
               </div>
 
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={runAiAnalysis}
+                  onChange={(e) => setRunAiAnalysis(e.target.checked)}
+                  disabled={publishMutation.isPending}
+                  className="mt-0.5 h-4 w-4 accent-ink cursor-pointer disabled:cursor-not-allowed"
+                />
+                <span className="space-y-0.5">
+                  <span className="block text-sm font-semibold text-ink">Run AI analysis</span>
+                  <span className="block text-xs text-ink-muted">
+                    {runAiAnalysis
+                      ? 'AI will generate the summary, key facts, exam relevance, places in news and 2 practice MCQs.'
+                      : 'Skipped — only what you typed above is saved. No summary, key facts or MCQs.'}
+                  </span>
+                </span>
+              </label>
+
               <div className="pt-1 flex items-center justify-between gap-4">
                 {publishMutation.isPending && (
                   <p className="text-xs text-ink-muted flex items-center gap-2">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
-                    AI is processing… this takes 5–10 seconds
+                    {runAiAnalysis ? 'AI is processing… this takes 5–10 seconds' : 'Saving draft…'}
                   </p>
                 )}
                 <div className="ml-auto flex items-center gap-3">
