@@ -7,7 +7,7 @@ export default function CurrentAffairsPublicLayout({
 }) {
   return (
     <PublicLayout tagline="AI-curated current affairs for UPSC, SSC & State PSCs · Published every morning">
-      {children}
+      <div className="digest-page">{children}</div>
     </PublicLayout>
   );
 }
