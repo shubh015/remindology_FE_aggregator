@@ -109,6 +109,8 @@ export default function AdminGeneralStudiesPage() {
   const isAdmin = !!user?.is_admin || !!user?.isAdmin;
 
   const [form, setForm] = useState({ ...EMPTY_FORM });
+  // Kept outside EMPTY_FORM so the admin's choice survives the form reset after each draft.
+  const [runAiAnalysis, setRunAiAnalysis] = useState(true);
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
@@ -157,9 +159,12 @@ export default function AdminGeneralStudiesPage() {
       categorySlug: form.categorySlug || undefined,
       title: form.title,
       rawContent: form.rawContent,
+      runAiAnalysis,
     }),
     onSuccess: () => {
-      showToast('success', 'Draft created! AI enrichment complete — review it below.');
+      showToast('success', runAiAnalysis
+        ? 'Draft created! AI enrichment complete — review it below.'
+        : 'Draft created without AI analysis — review it below.');
       setForm((prev) => ({ ...EMPTY_FORM, subjectSlug: prev.subjectSlug, categorySlug: prev.categorySlug }));
       qc.invalidateQueries({ queryKey: ['admin', 'general-studies', 'drafts'] });
     },
@@ -343,7 +348,9 @@ export default function AdminGeneralStudiesPage() {
               <Textarea
                 value={form.rawContent}
                 onChange={(e) => set('rawContent', e.target.value)}
-                placeholder="Paste the full raw text — as much detail as you have. AI will generate summary, key points, sections, mains angles &amp; FAQs…"
+                placeholder={runAiAnalysis
+                  ? 'Paste the full raw text — as much detail as you have. AI will generate summary, key points, sections, mains angles & FAQs…'
+                  : 'Paste the full raw text — it will be saved exactly as written.'}
                 rows={8}
                 disabled={createArticleMutation.isPending}
                 className="resize-y min-h-32"
@@ -353,11 +360,29 @@ export default function AdminGeneralStudiesPage() {
               </p>
             </div>
 
+            <label className="flex items-start gap-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={runAiAnalysis}
+                onChange={(e) => setRunAiAnalysis(e.target.checked)}
+                disabled={createArticleMutation.isPending}
+                className="mt-0.5 h-4 w-4 accent-ink cursor-pointer disabled:cursor-not-allowed"
+              />
+              <span className="space-y-0.5">
+                <span className="block text-sm font-semibold text-ink">Run AI analysis</span>
+                <span className="block text-xs text-ink-muted">
+                  {runAiAnalysis
+                    ? 'AI will generate the summary, key points, sections, mains angles and FAQs.'
+                    : 'Skipped — only your title and content are saved. Summary, key points and FAQs stay empty.'}
+                </span>
+              </span>
+            </label>
+
             <div className="pt-1 flex items-center justify-between gap-4">
               {createArticleMutation.isPending && (
                 <p className="text-xs text-ink-muted flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
-                  AI is generating the article… this takes a few seconds
+                  {runAiAnalysis ? 'AI is generating the article… this takes a few seconds' : 'Saving draft…'}
                 </p>
               )}
               <button
@@ -366,7 +391,7 @@ export default function AdminGeneralStudiesPage() {
                 className="ml-auto flex items-center gap-2 px-6 py-2.5 rounded-md text-sm font-semibold bg-ink text-paper transition-colors hover:bg-ink/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {createArticleMutation.isPending
-                  ? <><Loader2 className="h-4 w-4 animate-spin" />Generating…</>
+                  ? <><Loader2 className="h-4 w-4 animate-spin" />{runAiAnalysis ? 'Generating…' : 'Saving…'}</>
                   : <><Send className="h-4 w-4" />Create Draft</>}
               </button>
             </div>

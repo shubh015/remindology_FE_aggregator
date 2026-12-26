@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/use-auth-store';
 import { currentAffairsService } from '@/services/current-affairs.service';
 import type { EnrichedData, PrelimsFact, KeyTerm, CAKeyFeature } from '@/types/features';
 import {
-  ArrowLeft, Pencil, Eye, Save, Send,
+  ArrowLeft, Pencil, Eye, Save, Send, Sparkles,
   Loader2, AlertCircle, CheckCircle2, X, Plus, Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -250,6 +250,7 @@ export default function DraftEditPage() {
 
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
   const [form, setForm] = useState<FormState>(emptyForm());
+  const [generatedMcqCount, setGeneratedMcqCount] = useState<number | null>(null);
 
   // Admin guard
   useEffect(() => {
@@ -336,6 +337,21 @@ export default function DraftEditPage() {
     },
   });
 
+  // Generate (or replace) the 2 practice MCQs — needed for drafts created with AI analysis skipped.
+  const mcqMutation = useMutation({
+    mutationFn: () => currentAffairsService.regenerateMcqs(id),
+    onSuccess: (mcqs) => {
+      // Not refetching the draft: that would reset the form and drop any unsaved edits.
+      setGeneratedMcqCount(mcqs.length);
+      showToast('success', `${mcqs.length} practice MCQ${mcqs.length !== 1 ? 's' : ''} generated.`);
+    },
+    onError: (err: unknown) => {
+      const msg = (err as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message ?? 'Could not generate MCQs. Try again.';
+      showToast('error', msg);
+    },
+  });
+
   const set = <K extends keyof FormState>(field: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -344,7 +360,8 @@ export default function DraftEditPage() {
       ? form.gsPaperTags.filter((t) => t !== tag)
       : [...form.gsPaperTags, tag]);
 
-  const isBusy = saveMutation.isPending || publishMutation.isPending;
+  const isBusy = saveMutation.isPending || publishMutation.isPending || mcqMutation.isPending;
+  const mcqCount = generatedMcqCount ?? article?.practiceQuestions?.length ?? 0;
 
   if (!user?.is_admin && !user?.isAdmin) return null;
 
@@ -431,6 +448,20 @@ export default function DraftEditPage() {
             Preview
           </button>
         </div>
+
+        {/* Generate / regenerate practice MCQs */}
+        <button
+          onClick={() => mcqMutation.mutate()}
+          disabled={isBusy}
+          title={mcqCount > 0
+            ? `Replace the ${mcqCount} existing practice MCQ${mcqCount !== 1 ? 's' : ''} with a fresh AI-generated set`
+            : 'This draft has no practice MCQs yet — generate them with AI'}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold border border-rule text-ink hover:bg-paper-deep transition-colors disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          {mcqMutation.isPending
+            ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Generating…</>
+            : <><Sparkles className="h-3.5 w-3.5" />{mcqCount > 0 ? `Regenerate MCQs (${mcqCount})` : 'Generate MCQs'}</>}
+        </button>
 
         {/* Save */}
         <button

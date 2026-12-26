@@ -308,6 +308,7 @@ export interface GSCreateArticleInput {
   categorySlug?: string;
   title: string;
   rawContent: string;
+  runAiAnalysis?: boolean;
 }
 
 export interface GSUpdateArticleInput {
