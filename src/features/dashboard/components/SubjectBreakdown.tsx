@@ -5,14 +5,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { activeSubjects } from '@/features/dashboard/utils/content-insights';
 import type { ContentStats } from '@/features/dashboard/utils/content-insights';
 
-// Monochrome ramp for the stacked distribution bar — segments differ by
-// tone only (ordered by position), every subject row is styled identically.
+// Chalk colours for the stacked distribution bar (ordered by position);
+// the --chalk-* tokens are defined by .theme-chalk on <body>.
 const BAR_SHADES = [
+  'var(--chalk-yellow)',
+  'var(--chalk-mint)',
+  'var(--chalk-pink)',
   'var(--color-ink)',
-  'var(--color-ink-muted)',
   'var(--color-ink-faint)',
-  'oklch(78% 0 0)',
-  'oklch(86% 0 0)',
 ];
 
 interface SubjectBreakdownProps {

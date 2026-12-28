@@ -943,6 +943,59 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
 .theme-chalk .chalk-slate .slate-showcase .text-ink-muted { color: #CAD5CE; }
 .theme-chalk .chalk-slate .slate-showcase .bg-gold { background: var(--chalk-yellow); }
 
+/* ── Dashboard on the chalkboard ───────────────────────────────────
+   <body> carries .theme-chalk, so the app shell picks up the board.
+   The base `body` rule above sets Albert Sans unlayered; this restores
+   the chalk UI font for everything that isn't inside .theme-mono. */
+body.theme-chalk { font-family: var(--font-ui); }
+
+/* Sidebar: wood panel framing the board */
+.theme-chalk .dash-sidebar {
+  background: var(--chalk-wood);
+  border-right: 6px solid var(--chalk-wood-dark);
+  color: var(--chalk-wood-text);
+  --color-ink: #FFFFFF;
+  --color-ink-soft: var(--chalk-wood-text);
+  --color-ink-muted: #EBD3BC;
+  --color-ink-faint: #CDAA8A;
+  --color-rule: rgb(0 0 0 / .2);
+  --color-rule-strong: rgb(241 220 200 / .3);
+  --color-paper-raised: rgb(0 0 0 / .14);
+  --color-paper-gray: rgb(0 0 0 / .18);
+  --color-gold: var(--chalk-yellow);
+}
+.theme-chalk .dash-sidebar .font-label { font-family: var(--font-hand); font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--chalk-yellow); }
+.theme-chalk .dash-sidebar a.border-gold { background: rgb(0 0 0 / .16); border-left-width: 3px; }
+.theme-chalk .dash-sidebar .ks-tag { color: var(--chalk-wood-text); border-color: rgb(241 220 200 / .35); background: transparent; }
+
+/* Dashboard typography = website typography: Baloo 2 headings, Patrick Hand
+   labels (in place of tracked mono caps), DM Sans body. Reading text inside
+   .doc-prose keeps its own chalk rules. */
+.theme-chalk .dash-main :is(h1, h2, h3):not(.font-label):not(.doc-prose *) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.theme-chalk .dash-main .font-label {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.theme-chalk .dash-main h2.font-label,
+.theme-chalk .dash-main h3.font-label { font-size: 1.15rem; color: var(--chalk-mint); }
+.theme-chalk .dash-main .card-title { font-family: var(--font-display); font-weight: 700; }
+
+/* AI mentor button: chalk-yellow, like the other primary actions */
+.theme-chalk .mentor-fab { background: var(--chalk-yellow); color: var(--chalk-board); --color-paper: var(--chalk-board); }
+.theme-chalk .mentor-fab:hover { background: #FFE27A; }
+
+/* Top bar: board with a dashed chalk underline */
+.theme-chalk .dash-header { border-bottom: 2px dashed var(--chalk-dash); }
+.theme-chalk .dash-title { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; }
+
 /* Small mono labels: a touch heavier so they don't fade on the board */
 .theme-chalk .font-label { font-weight: 500; }
 
@@ -1174,3 +1227,5 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
 .digest-page .ks-card-desc { font-size: .9375rem; }
 .digest-page .chip { font-size: .875rem; }
 .digest-page .line-clamp-1 { font-size: .9375rem; font-weight: 500; }
+
+
