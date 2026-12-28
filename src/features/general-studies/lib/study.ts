@@ -197,7 +197,7 @@ const ORDER_KEYS: RegExp[] = [
   // modern
   /decline of the mughal|regional (states|kingdoms)|later mughal/i,
   /european|portuguese|dutch|french|east india company|carnatic/i,
-  /plassey|buxar|anglo-|british (expansion|conquest)|subsidiary|doctrine of lapse/i,
+  /plassey|buxar|anglo-|british (expansion|conquest)|company rule|subsidiary|doctrine of lapse/i,
   /drain|economic (impact|policies)|land revenue|permanent settlement|ryotwari|mahalwari/i,
   /reform|renaissance|brahmo|arya samaj/i,
   /1857|revolt|mutiny/i,
