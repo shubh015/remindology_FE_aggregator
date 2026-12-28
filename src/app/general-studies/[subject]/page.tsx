@@ -24,6 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function GSSubjectPage() {
-  return <GSSubjectClient />;
+export default async function GSSubjectPage({ params }: Props) {
+  const { subject: subjectSlug } = await params;
+  // Real name on first paint instead of "Loading…".
+  let names: { subjectName?: string; paper?: string } = {};
+  try {
+    const subject = (await generalStudiesService.getSubjects()).find((s) => s.slug === subjectSlug);
+    names = { subjectName: subject?.name, paper: subject?.gsPaperTag };
+  } catch {
+    // Backend down — the client falls back to a title-cased slug.
+  }
+  return <GSSubjectClient {...names} />;
 }

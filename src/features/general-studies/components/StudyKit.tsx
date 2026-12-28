@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { createElement, useMemo, useState } from 'react';
 import {
   Axe, BookOpen, Coins, Crown, Globe, Landmark, Scale, ScrollText, Ship, Swords, Wheat,
-  Factory, Flag, Flame, Check, X, Eye, RotateCcw, type LucideIcon,
+  Factory, Flag, Flame, Castle, TrainFront, Vote, Check, X, Eye, RotateCcw, type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getGSIcon } from './gs-icons';
+import type { EraIconKey } from '../lib/catalog';
 import {
   highlight, toFacts, type QuickCheckItem, type TopicIconKey, topicIcon,
 } from '../lib/study';
@@ -183,6 +185,31 @@ export function TopicIcon({ title, className }: { title: string; className?: str
   return (
     <span className={cn('gs-topic-icon', className)} aria-hidden="true">
       <Icon strokeWidth={1.6} />
+    </span>
+  );
+}
+
+const ERA_ICONS: Record<EraIconKey, LucideIcon> = {
+  coins: Coins, castle: Castle, train: TrainFront, vote: Vote, globe: Globe,
+};
+
+export function EraIcon({ icon, className }: { icon: EraIconKey; className?: string }) {
+  const Icon = ERA_ICONS[icon];
+  return (
+    <span className={cn('gs-topic-icon', className)} aria-hidden="true">
+      <Icon strokeWidth={1.6} />
+    </span>
+  );
+}
+
+const SUBJECT_ICONS: Record<string, LucideIcon> = { history: Crown, polity: Scale };
+
+export function SubjectIcon({ slug, name, className }: { slug: string; name: string; className?: string }) {
+  // Looked up, not created — createElement keeps the compiler rule happy.
+  const icon = SUBJECT_ICONS[slug] ?? getGSIcon(slug || name);
+  return (
+    <span className={cn('gs-topic-icon', className)} aria-hidden="true">
+      {createElement(icon, { strokeWidth: 1.6 })}
     </span>
   );
 }
