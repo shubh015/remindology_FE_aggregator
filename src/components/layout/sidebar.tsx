@@ -140,7 +140,7 @@ export function Sidebar() {
       {/* Sidebar panel */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-rule bg-paper-deep',
+          'dash-sidebar fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-rule bg-paper-deep',
           'transition-transform duration-200 ease-ks',
           // Mobile: slide in/out; Desktop: always visible
           isOpen ? 'translate-x-0' : '-translate-x-full',

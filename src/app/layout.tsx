@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Alumni_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
+import { chalkFontVars } from "./chalk-fonts";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -30,7 +31,7 @@ const SITE_DESCRIPTION =
   "Accelerate your UPSC preparation with AI-powered summaries, topics, revision notes, and MCQs generated from your study materials.";
 
 export const viewport: Viewport = {
-  themeColor: "#F7F7F7",
+  themeColor: "#1E2B25",
 };
 
 export const metadata: Metadata = {
@@ -71,9 +72,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${albertSans.variable} ${alumniSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${albertSans.variable} ${alumniSans.variable} ${jetbrainsMono.variable} ${chalkFontVars} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      {/* theme-chalk on <body> so the dashboard and portalled dialogs/menus share the chalkboard theme */}
+      <body className="theme-chalk min-h-full flex flex-col bg-background text-foreground">
         {/* app-shell: single fade-in on first paint, masks all hydration flash */}
         <div className="app-shell min-h-full flex flex-col">
           <Providers>{children}</Providers>

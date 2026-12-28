@@ -14,7 +14,7 @@ export function AiMentorFab() {
     <div className="fixed bottom-6 right-6 z-50 group">
       <Link
         href="/ai-mentor"
-        className="relative flex items-center gap-2.5 rounded-full bg-ink px-4 py-3 text-paper text-sm font-semibold shadow-lift-2 transition-colors duration-200 ease-ks hover:bg-ink-soft"
+        className="mentor-fab relative flex items-center gap-2.5 rounded-full bg-ink px-4 py-3 text-paper text-sm font-semibold shadow-lift-2 transition-colors duration-200 ease-ks hover:bg-ink-soft"
       >
         <Sparkles className="h-4.5 w-4.5 text-paper shrink-0" />
         <span>Ask Remi</span>

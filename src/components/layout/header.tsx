@@ -14,7 +14,7 @@ export function Header({ title, action }: HeaderProps) {
   const { toggle } = useSidebarStore();
 
   return (
-    <header className="flex h-17 shrink-0 items-center justify-between border-b border-rule bg-paper/85 backdrop-blur-sm px-4 md:px-8 gap-3 min-w-0">
+    <header className="dash-header flex h-17 shrink-0 items-center justify-between border-b border-rule bg-paper/85 backdrop-blur-sm px-4 md:px-8 gap-3 min-w-0">
 
       {/* Left: hamburger (mobile) + title */}
       <div className="flex items-center gap-3 min-w-0">
@@ -28,7 +28,7 @@ export function Header({ title, action }: HeaderProps) {
         </button>
 
         {title ? (
-          <h1 className="text-lg font-semibold tracking-tight text-ink truncate">{title}</h1>
+          <h1 className="dash-title text-lg font-semibold tracking-tight text-ink truncate">{title}</h1>
         ) : (
           <div className="flex items-center gap-2 text-ink-muted font-label text-[11px] uppercase tracking-[0.14em] min-w-0">
             <BookOpen className="h-4 w-4 text-ink shrink-0" />
