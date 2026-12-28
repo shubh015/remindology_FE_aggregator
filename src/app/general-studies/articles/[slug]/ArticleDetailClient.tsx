@@ -21,6 +21,7 @@ import {
   buildQuickCheck, openingFaq, stripHtml, studyOrder, topicHook,
 } from '@/features/general-studies/lib/study';
 import { useAuthStore } from '@/store/use-auth-store';
+import { reportHref } from '@/features/general-studies/lib/catalog';
 import type { GSArticle } from '@/types/features';
 
 function slugify(heading: string): string {
@@ -346,9 +347,16 @@ export function GSArticleDetailClient() {
                 </Link>
               )}
 
-              <p className="doc-note flex items-center gap-1.5 text-[12px] m-0">
+              <p className="doc-note flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] m-0">
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 AI-written study notes, last updated {updatedDate}
+                <span aria-hidden="true">·</span>
+                <a
+                  href={reportHref(article.title, `https://www.remindology.com/general-studies/articles/${article.slug}`)}
+                  className="underline underline-offset-4 hover:text-[var(--chalk-yellow)]"
+                >
+                  Report a mistake
+                </a>
               </p>
             </div>
           </article>

@@ -1,139 +1,184 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, BookOpen, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle, ArrowRight, Play, Mail, Flag } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useGSSubjects } from '@/features/general-studies/hooks/use-general-studies';
-import { ACTIVE_SUBJECT_SLUGS } from '@/features/general-studies/constants';
+import { useGSCatalog, useGSCategoriesFor } from '@/features/general-studies/hooks/use-gs-catalog';
+import { useStudyProgress } from '@/features/general-studies/hooks/use-study-progress';
+import { SubjectIcon } from '@/features/general-studies/components/StudyKit';
+import {
+  buildPaths, mailto, resumePoint, totalMinutes, voteHref, type StudyPath,
+} from '@/features/general-studies/lib/catalog';
 
-// Every paper is styled identically; only the label differs.
-const GS_CONFIG: Record<string, { label: string }> = {
-  GS1: { label: 'GS1 · Indian Heritage & Society' },
-  GS2: { label: 'GS2 · Polity & International' },
-  GS3: { label: 'GS3 · Economy & Environment' },
-  GS4: { label: 'GS4 · Ethics & Integrity' },
-};
+const PAPERS = ['GS1', 'GS2', 'GS3', 'GS4'] as const;
 
-function SubjectSkeleton() {
-  return (
-    <div className="ks-card-grid">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <Skeleton key={i} className="h-28 rounded-[2px]" />
-      ))}
-    </div>
-  );
+const noopSubscribe = () => () => {};
+function useHydrated() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
 export default function GeneralStudiesIndexPage() {
-  const { data: subjects, isLoading, isError } = useGSSubjects();
-  const [query, setQuery] = useState('');
   const router = useRouter();
+  const [query, setQuery] = useState('');
+  const hydrated = useHydrated();
+  const progress = useStudyProgress();
+  const isRead = (slug: string) => hydrated && progress.isRead(slug);
+
+  const { catalog, allArticles, isLoading, isError } = useGSCatalog();
+  const live = useMemo(() => catalog.filter((c) => c.live), [catalog]);
+  const upcoming = useMemo(() => catalog.filter((c) => !c.live), [catalog]);
+  const liveSlugs = useMemo(() => live.map((c) => c.subject.slug), [live]);
+  const categoriesBySubject = useGSCategoriesFor(liveSlugs);
+
+  const paths = useMemo<StudyPath[]>(
+    () => live.flatMap((c) => buildPaths(c.subject, c.articles, categoriesBySubject.get(c.subject.slug) ?? [], allArticles)),
+    [live, categoriesBySubject, allArticles],
+  );
+  const resume = hydrated ? resumePoint(paths, (s) => progress.isRead(s)) : null;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) router.push(`/general-studies/search?q=${encodeURIComponent(query.trim())}`);
   };
 
-  const grouped = (subjects ?? []).reduce<Record<string, typeof subjects>>((acc, s) => {
-    (acc[s.gsPaperTag] ??= []).push(s);
-    return acc;
-  }, {});
-  const paperOrder = ['GS1', 'GS2', 'GS3', 'GS4'].filter((p) => grouped[p]?.length);
-
   return (
-    <div>
+    <div className="gs-study">
 
-      {/* ── Hero ── */}
-      <section className="bg-paper border-b border-rule">
-        <div className="ks-container pt-14 pb-14">
-          <span className="eyebrow mb-4 inline-flex items-center gap-2">
-            <BookOpen className="h-3.5 w-3.5" />
-            General Studies · All 4 GS papers
-          </span>
-          <h1 className="doc-title mb-4">Master every GS subject</h1>
-          <p className="doc-lede max-w-xl mb-8 text-ink-muted">
-            AI-written notes covering all 4 GS papers — structured for UPSC, SSC &amp; State PSC preparation.
-          </p>
+      {/* ── Header: an honest promise ── */}
+      <section className="ks-container pt-10 pb-8">
+        <h1 className="gs-title max-w-[28ch]">General Studies, one small topic at a time</h1>
+        <p className="gs-sub mt-3">Short notes for UPSC, SSC &amp; State PSC.</p>
 
-          <form onSubmit={handleSearch} className="max-w-md">
-            <div className="flex items-center gap-2.5 px-4 h-11 rounded-[3px] bg-paper-raised border border-rule-strong transition-colors duration-150 ease-ks focus-within:border-ink">
-              <Search className="h-4 w-4 shrink-0 text-ink-muted" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search topics, acts, events…"
-                className="flex-1 bg-transparent text-sm outline-none text-ink placeholder:text-ink-muted"
-              />
-            </div>
-          </form>
-        </div>
+        <form onSubmit={handleSearch} className="max-w-md mt-6" role="search">
+          <label className="gs-search">
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sr-only">Search General Studies</span>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search topics, acts, events…"
+            />
+          </label>
+        </form>
       </section>
 
-      {/* ── Subjects ── */}
-      <section className="bg-paper">
-        <div className="ks-container py-14 space-y-12">
-          {isLoading ? (
-            <SubjectSkeleton />
-          ) : isError ? (
-            <div className="flex items-center gap-2 rounded-[3px] bg-paper-raised border border-rule p-4 text-sm text-[oklch(52%_.16_35)]">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              Could not load subjects. Please try again later.
-            </div>
-          ) : (
-            paperOrder.map((paper) => {
-              const cfg = GS_CONFIG[paper];
-              return (
-                <div key={paper}>
-                  <div className="ks-group-head">
-                    <h2 className="ks-group-title">{cfg.label}</h2>
-                  </div>
-                  <div className="ks-card-grid">
-                    {grouped[paper]!.map((subject) => {
-                      const isActive = ACTIVE_SUBJECT_SLUGS.has(subject.slug);
+      <div className="ks-container pb-16 space-y-10">
+        {isError ? (
+          <div className="flex items-center gap-2 text-[#F4A6A6]">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Could not load subjects. Please try again later.
+          </div>
+        ) : isLoading ? (
+          <div className="grid sm:grid-cols-2 gap-4 max-w-[880px]">
+            {[1, 2].map((i) => <Skeleton key={i} className="h-40 rounded-[8px] bg-white/5" />)}
+          </div>
+        ) : (
+          <>
+            {/* ── Continue / New here ── */}
+            {resume && (
+              <section aria-labelledby="gs-resume">
+                <h2 id="gs-resume" className="gs-kicker">
+                  {resume.kind === 'continue' ? 'Pick up where you left off' : 'New here?'}
+                </h2>
+                <Link href={`/general-studies/articles/${resume.article.slug}`} className="gs-resume">
+                  <Play className="h-4 w-4 shrink-0 fill-current text-[var(--chalk-yellow)]" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="gs-row-title">
+                      {resume.kind === 'continue'
+                        ? `${resume.path.name} · Topic ${resume.number}: ${resume.article.title}`
+                        : `Start with ${resume.path.name}`}
+                    </span>
+                    {resume.kind === 'start' && <span className="gs-row-hook">{resume.article.title}</span>}
+                  </span>
+                  {resume.article.readTimeMins > 0 && <span className="gs-row-min">{resume.article.readTimeMins} min</span>}
+                  <span className="btn-ink btn-sm gap-1.5 pointer-events-none">
+                    {resume.kind === 'continue' ? 'Continue' : 'Start'}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              </section>
+            )}
 
-                      if (!isActive) {
-                        return (
-                          <div
-                            key={subject.id}
-                            aria-disabled="true"
-                            className="ks-card cursor-not-allowed opacity-60"
-                          >
-                            <div className="ks-card-body">
-                              <div className="ks-card-head">
-                                <span className="ks-tag ks-tag-outline">{paper}</span>
-                              </div>
-                              <p className="ks-card-title text-ink-muted!">{subject.name}</p>
-                              <span className="ks-card-meta">Coming Soon</span>
-                            </div>
+            {/* ── Ready to read ── */}
+            {live.length > 0 && (
+              <section aria-labelledby="gs-ready">
+                <h2 id="gs-ready" className="gs-kicker">Ready to read</h2>
+                <div className="grid sm:grid-cols-2 gap-4 max-w-[880px]">
+                  {live.map(({ subject, articles }) => {
+                    const done = articles.filter((a) => isRead(a.slug)).length;
+                    const pct = Math.round((done / articles.length) * 100);
+                    return (
+                      <Link key={subject.id} href={`/general-studies/${subject.slug}`} className="gs-subject">
+                        <div className="flex items-center gap-3">
+                          <SubjectIcon slug={subject.slug} name={subject.name} />
+                          <p className="gs-row-title m-0">
+                            {subject.name} <span className="gs-paper">· {subject.gsPaperTag}</span>
+                          </p>
+                        </div>
+                        <p className="gs-meta">
+                          <span>{plural(articles.length, 'topic')}</span>
+                          <span>{totalMinutes(articles)} min</span>
+                        </p>
+                        {done > 0 ? (
+                          <div className="gs-progress" aria-label={`${done} of ${articles.length} done`}>
+                            <div className="gs-progress-track"><div className="gs-progress-fill" style={{ width: `${pct}%` }} /></div>
+                            <span className="gs-progress-label">{done} of {articles.length} done</span>
                           </div>
-                        );
-                      }
-
-                      return (
-                        <Link
-                          key={subject.id}
-                          href={`/general-studies/${subject.slug}`}
-                          className="ks-card"
-                        >
-                          <div className="ks-card-body">
-                            <div className="ks-card-head">
-                              <span className="ks-tag">{paper}</span>
-                            </div>
-                            <p className="ks-card-title">{subject.name}</p>
-                            <span className="ks-card-link">Explore topics</span>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
+                        ) : (
+                          <span className="gs-start">Start here<ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+                        )}
+                      </Link>
+                    );
+                  })}
                 </div>
-              );
-            })
-          )}
-        </div>
-      </section>
+              </section>
+            )}
+
+            {/* ── Coming next: one compact list ── */}
+            {upcoming.length > 0 && (
+              <section aria-labelledby="gs-next" className="max-w-[880px]">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="gs-next" className="gs-kicker">Coming next</h2>
+                  <p className="gs-hand-label m-0!">Tell us what you need first</p>
+                </div>
+                <ul className="gs-upcoming">
+                  {PAPERS.map((paper) => {
+                    const subjects = upcoming.filter((c) => c.subject.gsPaperTag === paper).map((c) => c.subject.name);
+                    if (subjects.length === 0) return null;
+                    const names = subjects.join(' · ');
+                    return (
+                      <li key={paper}>
+                        <span className="gs-paper-tag">{paper}</span>
+                        <span className="flex-1 min-w-0">{names}</span>
+                        <a href={voteHref(`${paper}: ${subjects.join(', ')}`)} className="gs-vote">
+                          <Flag className="h-3.5 w-3.5" aria-hidden="true" />Vote
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {/* ── How these notes are made ── */}
+            <section className="gs-howto max-w-[880px]" aria-labelledby="gs-how">
+              <h2 id="gs-how" className="gs-kicker m-0!">How these notes are made</h2>
+              <p className="m-0">
+                Each note is AI-written as a short study summary and shows the date it was last updated.
+                If something looks wrong, tell us and we&apos;ll fix it.
+              </p>
+              <a href={mailto('Mistake in General Studies notes')} className="gs-vote self-start">
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />Report a mistake
+              </a>
+            </section>
+          </>
+        )}
+      </div>
     </div>
   );
 }
