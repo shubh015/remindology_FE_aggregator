@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { generalStudiesService } from '@/services/general-studies.service';
 import { GSArticleDetailClient } from './ArticleDetailClient';
+import { stripMarkdown } from '@/features/general-studies/lib/study';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
     const article = await getArticle(slug);
-    const description = stripHtml(article.summary || '').slice(0, 160) || undefined;
+    // Articles published without AI analysis have no summary; describe them
+    // from the raw Markdown instead.
+    const description = (
+      article.summary?.trim()
+        ? stripHtml(article.summary)
+        : stripMarkdown(article.rawContent)
+    ).slice(0, 160) || undefined;
     const title = `${article.title} — General Studies`;
     return {
       title,
