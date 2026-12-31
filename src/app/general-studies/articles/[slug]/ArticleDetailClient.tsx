@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  isValidElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode,
+} from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import ReactMarkdown, { type Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   ArrowLeft, ArrowRight, AlertCircle, List, BadgeCheck, Bookmark, Zap, BookOpenText, CheckCircle2,
 } from 'lucide-react';
@@ -18,7 +22,7 @@ import {
   FactList, FactLines, QuickCheck, RevealCard, StudyText, TopicIcon,
 } from '@/features/general-studies/components/StudyKit';
 import {
-  buildQuickCheck, openingFaq, stripHtml, studyOrder, topicHook,
+  buildQuickCheck, hasAiOutput, markdownH2s, openingFaq, stripHtml, studyOrder, topicHook,
 } from '@/features/general-studies/lib/study';
 import { useAuthStore } from '@/store/use-auth-store';
 import { reportHref } from '@/features/general-studies/lib/catalog';
@@ -27,6 +31,19 @@ import type { GSArticle } from '@/types/features';
 function slugify(heading: string): string {
   return heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
+
+/** Plain text of rendered Markdown children, so h2 ids match the TOC built from the source. */
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return '';
+}
+
+// Articles published without AI analysis: the raw Markdown is the whole note.
+const RAW_MD: Components = {
+  h2: ({ children }) => <h2 id={slugify(textOf(children))}>{children}</h2>,
+};
 
 const noopSubscribe = () => () => {};
 /** False on the server and during hydration, true after — for localStorage-backed state. */
@@ -109,8 +126,11 @@ export function GSArticleDetailClient() {
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const endRef = useRef<HTMLDivElement>(null);
 
+  const aiOutput = article ? hasAiOutput(article) : true;
+
   const tocItems: TocItem[] = useMemo(() => {
     if (!article) return [];
+    if (!aiOutput) return markdownH2s(article.rawContent).map((label) => ({ id: slugify(label), label }));
     const items: TocItem[] = [];
     if (mode === 'full') {
       items.push({ id: 'summary', label: 'In short' });
@@ -123,7 +143,7 @@ export function GSArticleDetailClient() {
     if (otherFaqs.length > 0) items.push({ id: 'faqs', label: 'Test yourself' });
     if (quickCheck.length > 0) items.push({ id: 'quick-check', label: 'Quick check' });
     return items;
-  }, [article, mode, otherFaqs.length, quickCheck.length]);
+  }, [article, aiOutput, mode, otherFaqs.length, quickCheck.length]);
 
   useEffect(() => {
     if (tocItems.length === 0) return;
@@ -204,7 +224,7 @@ export function GSArticleDetailClient() {
                 {paper && <span>{paper}</span>}
                 <span>Prelims + Mains</span>
               </p>
-              <ModeToggle mode={mode} onChange={progress.setMode} />
+              {aiOutput && <ModeToggle mode={mode} onChange={progress.setMode} />}
             </div>
             {path.length > 1 && parentName && (
               <div className="mt-4 max-w-md">
@@ -237,7 +257,15 @@ export function GSArticleDetailClient() {
               </details>
             )}
 
-            {mode === 'full' && (
+            {!aiOutput && (
+              <div className="doc-prose">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={RAW_MD}>
+                  {article.rawContent ?? ''}
+                </ReactMarkdown>
+              </div>
+            )}
+
+            {aiOutput && mode === 'full' && (
               <section id="summary" className="scroll-mt-24">
                 <h2 className="doc-h2">In short</h2>
                 <p className="gs-lede"><StudyText text={stripHtml(article.summary)} /></p>
@@ -349,7 +377,7 @@ export function GSArticleDetailClient() {
 
               <p className="doc-note flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] m-0">
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                AI-written study notes, last updated {updatedDate}
+                {aiOutput ? 'AI-written study notes' : 'Study notes'}, last updated {updatedDate}
                 <span aria-hidden="true">·</span>
                 <a
                   href={reportHref(article.title, `https://www.remindology.com/general-studies/articles/${article.slug}`)}
