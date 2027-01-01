@@ -69,6 +69,7 @@ function normalize(raw: Raw | null | undefined): CurrentAffairsArticle {
     enrichedData:      normalizeEnrichedData(r.enriched_data ?? r.enrichedData),
     practiceQuestions: asTypedArray<PracticeQuestion>(r.practice_questions ?? r.practiceQuestions),
     isImportant:       Boolean(r.isImportant ?? r.is_important),
+    rawContent:        (r.rawContent    ?? r.raw_content    ?? '') as string,
   };
 }
 

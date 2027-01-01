@@ -23,46 +23,6 @@ export function hasAiOutput(a: Pick<GSArticle, 'summary' | 'keyPoints' | 'sectio
   );
 }
 
-/** Inline Markdown → plain text: links keep their label, emphasis/code marks go. */
-function stripInlineMarkdown(text: string): string {
-  return text
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_~`]+/g, '')
-    .replace(/<[^>]+>/g, '');
-}
-
-/** Whole Markdown document → one line of plain text, e.g. for a meta description. */
-export function stripMarkdown(md: string | undefined | null): string {
-  if (!md) return '';
-  return stripInlineMarkdown(
-    md
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-      .replace(/^\s{0,3}>\s?/gm, '')
-      .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '')
-      .replace(/^\s*(?:[-*_]\s*){3,}$/gm, ' ')
-      .replace(/^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-*:?\s*$/gm, ' ')
-      .replace(/\|/g, ' '),
-  ).replace(/\s+/g, ' ').trim();
-}
-
-/** The "## " headings of a Markdown document (outside code fences), as plain text. */
-export function markdownH2s(md: string | undefined | null): string[] {
-  if (!md) return [];
-  const out: string[] = [];
-  let inFence = false;
-  for (const line of md.split('\n')) {
-    if (/^\s{0,3}(```|~~~)/.test(line)) { inFence = !inFence; continue; }
-    const m = !inFence && line.match(/^\s{0,3}##\s+(.+?)\s*#*\s*$/);
-    if (m) {
-      const label = stripInlineMarkdown(m[1]).trim();
-      if (label) out.push(label);
-    }
-  }
-  return out;
-}
-
 // ── Splitting ─────────────────────────────────────────────────────
 
 /** Split on a separator only when outside parentheses. */

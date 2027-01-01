@@ -22,8 +22,9 @@ import {
   FactList, FactLines, QuickCheck, RevealCard, StudyText, TopicIcon,
 } from '@/features/general-studies/components/StudyKit';
 import {
-  buildQuickCheck, hasAiOutput, markdownH2s, openingFaq, stripHtml, studyOrder, topicHook,
+  buildQuickCheck, hasAiOutput, openingFaq, stripHtml, studyOrder, topicHook,
 } from '@/features/general-studies/lib/study';
+import { markdownH2s } from '@/lib/markdown-text';
 import { useAuthStore } from '@/store/use-auth-store';
 import { reportHref } from '@/features/general-studies/lib/catalog';
 import type { GSArticle } from '@/types/features';
