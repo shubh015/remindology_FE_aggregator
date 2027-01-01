@@ -4,10 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import { useRecentCurrentAffairs } from '@/features/current-affairs/hooks/use-current-affairs';
 import type { CurrentAffairsArticle } from '@/types/features';
-
-function stripHtml(text: string): string {
-  return text.includes('<') ? text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : text;
-}
+import { caPreview } from '@/features/current-affairs/lib/raw-content';
 
 // ── Article card ────────────────────────────────────────────────
 function ArticleCard({ article }: { article: CurrentAffairsArticle }) {
@@ -29,7 +26,7 @@ function ArticleCard({ article }: { article: CurrentAffairsArticle }) {
 
         <h3 className="ks-card-title">{article.title}</h3>
 
-        <p className="ks-card-desc line-clamp-3">{stripHtml(article.summary)}</p>
+        <p className="ks-card-desc line-clamp-3">{caPreview(article)}</p>
 
         <span className="ks-card-meta">
           {article.sourceName || 'News'}{dateStr && ` · ${dateStr}`}

@@ -12,6 +12,7 @@ import {
   ArrowLeft, ExternalLink, BookOpen, ArrowRight,
   AlertCircle, BookMarked, Zap,
 } from 'lucide-react';
+import { caPreview } from '@/features/current-affairs/lib/raw-content';
 
 // ── Design tokens ──────────────────────────────────────────────────
 
@@ -46,6 +47,8 @@ function RenderFact({ fact }: { fact: string }) {
 function ArticleSection({ article, index }: { article: CurrentAffairsArticle; index: number }) {
   const ed = article.enrichedData;
   const whyInNews = ed?.whyInNews || article.summary;
+  // No AI analysis: preview the opening of the raw text instead.
+  const rawPreview = whyInNews ? '' : caPreview(article);
   const previewFacts = article.keyFacts.slice(0, 4);
   const previewPrelims = ed?.prelimsFacts?.slice(0, 4) ?? [];
   const totalFacts = article.keyFacts.length + (ed?.prelimsFacts?.length ?? 0);
@@ -111,6 +114,10 @@ function ArticleSection({ article, index }: { article: CurrentAffairsArticle; in
               </p>
             )}
           </div>
+        )}
+
+        {rawPreview && (
+          <p className="doc-prose line-clamp-4">{rawPreview}</p>
         )}
 
         {/* Prelims quick facts table */}
