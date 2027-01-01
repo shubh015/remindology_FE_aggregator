@@ -1,6 +1,6 @@
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
-function parseQuestionText(raw: string): { intro: string; statements: string[] } | null {
+function parseQuestionText(raw: string): { intro: string; statements: string[]; outro: string } | null {
   const positions: { idx: number; len: number }[] = [];
 
   for (let n = 1; n <= 9; n++) {
@@ -24,7 +24,17 @@ function parseQuestionText(raw: string): { intro: string; statements: string[] }
     return raw.slice(from, to).trim();
   });
 
-  return { intro, statements };
+  // "…voting rights. Which are correct?" — the closing question belongs after
+  // the list, not inside the last statement.
+  let outro = '';
+  const last = statements[statements.length - 1];
+  const tail = last.match(/^(.*?[.;])\s+((?:Which|How many|Select|Choose)\b[^.?]*\?)$/);
+  if (tail) {
+    statements[statements.length - 1] = tail[1];
+    outro = tail[2];
+  }
+
+  return { intro, statements, outro };
 }
 
 export function QuestionText({
@@ -57,6 +67,9 @@ export function QuestionText({
           </div>
         ))}
       </div>
+      {parsed.outro && (
+        <p className={introClassName ?? 'text-sm font-semibold leading-relaxed'}>{parsed.outro}</p>
+      )}
     </div>
   );
 }
