@@ -18,7 +18,7 @@ import { SaveNoteButton } from '@/components/notes/SaveNoteButton';
 import { TableOfContents, type TocItem } from '@/components/content/TableOfContents';
 import { useAuthStore } from '@/store/use-auth-store';
 import { TARGET_EXAM_LABELS } from '@/types/auth';
-import { caRawMarkdown } from '@/features/current-affairs/lib/raw-content';
+import { caRawArticle } from '@/features/current-affairs/lib/raw-content';
 import { markdownH2s } from '@/lib/markdown-text';
 import type { CurrentAffairsArticle, PracticeQuestion } from '@/types/features';
 import {
@@ -359,8 +359,11 @@ export function ArticleDetailClient() {
       })
     : '';
 
-  // Set only for articles published without AI analysis.
-  const rawMd = caRawMarkdown(article);
+  // Set only for articles published without AI analysis. Questions the admin
+  // wrote inline become the same interactive MCQs AI articles get.
+  const raw = caRawArticle(article);
+  const rawMd = raw.markdown;
+  const mcqs = (article.practiceQuestions?.length ?? 0) > 0 ? article.practiceQuestions! : raw.questions;
 
   const totalWords = [
     rawMd, article.summary, ...(article.keyFacts ?? []),
@@ -384,7 +387,7 @@ export function ArticleDetailClient() {
   // renders below, so it never links to a section that isn't actually there.
   const tocItems: TocItem[] = rawMd ? [
     ...markdownH2s(rawMd).map((label) => ({ id: slugify(label), label })),
-    ...((article.practiceQuestions?.length ?? 0) > 0 ? [{ id: 'practice-mcq', label: 'Practice MCQ' }] : []),
+    ...(mcqs.length > 0 ? [{ id: 'practice-mcq', label: 'Practice MCQ' }] : []),
   ] : [
     { id: 'why-in-news', label: 'Why in News?' },
     ...((ed?.prelimsFacts?.length ?? 0) > 0 ? [{ id: 'prelims-quick-facts', label: 'Prelims Quick Facts' }] : []),
@@ -394,7 +397,7 @@ export function ArticleDetailClient() {
     ...(mainsAngles.length > 0 ? [{ id: 'mains-angles', label: 'Mains Angles' }] : []),
     ...((ed?.wayForward?.length ?? 0) > 0 ? [{ id: 'way-forward', label: 'Way Forward' }] : []),
     ...((ed?.constitutionalProvisions?.length ?? 0) > 0 ? [{ id: 'constitutional-provisions', label: 'Constitutional Provisions' }] : []),
-    ...((article.practiceQuestions?.length ?? 0) > 0 ? [{ id: 'practice-mcq', label: 'Practice MCQ' }] : []),
+    ...(mcqs.length > 0 ? [{ id: 'practice-mcq', label: 'Practice MCQ' }] : []),
   ];
 
   return (
@@ -767,9 +770,9 @@ export function ArticleDetailClient() {
             )}
 
             {/* 9 — Practice MCQ */}
-            {(article.practiceQuestions?.length ?? 0) > 0 && (
+            {mcqs.length > 0 && (
               <div id="practice-mcq" className="ks-card p-6 scroll-mt-24">
-                <MCQSection questions={article.practiceQuestions!} />
+                <MCQSection questions={mcqs} />
               </div>
             )}
 
@@ -936,11 +939,11 @@ export function ArticleDetailClient() {
                       <span className="font-semibold tabular-nums text-ink">{ed!.keyTerms!.length}</span>
                     </div>
                   )}
-                  {(article.practiceQuestions?.length ?? 0) > 0 && (
+                  {mcqs.length > 0 && (
                     <div className="flex items-center justify-between">
                       <span className="text-ink-muted">Practice MCQ</span>
                       <span className="font-semibold tabular-nums text-ink">
-                        {article.practiceQuestions!.length} Q
+                        {mcqs.length} Q
                       </span>
                     </div>
                   )}
