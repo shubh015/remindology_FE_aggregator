@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CurrentAffairsArticle } from '@/types/features';
+import { caPreview } from '@/features/current-affairs/lib/raw-content';
 
 // ── Constants ─────────────────────────────────────────────────────
 
@@ -263,8 +264,8 @@ function ArticleCard({ article }: { article: CurrentAffairsArticle }) {
 
         <h3 className="ks-card-title line-clamp-2">{article.title}</h3>
 
-        {article.summary && (
-          <p className="ks-card-desc line-clamp-3">{article.summary}</p>
+        {caPreview(article) && (
+          <p className="ks-card-desc line-clamp-3">{caPreview(article)}</p>
         )}
 
         {dateLabel && <span className="ks-card-meta">{dateLabel}</span>}

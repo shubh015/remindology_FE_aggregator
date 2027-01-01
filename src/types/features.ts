@@ -93,6 +93,8 @@ export interface CurrentAffairsArticle {
   enrichedData?: EnrichedData;
   practiceQuestions?: PracticeQuestion[];
   isImportant?: boolean;
+  /** The admin's original text; the only content when AI analysis was skipped. */
+  rawContent?: string;
 }
 
 // ── Mains Answer Writing ──────────────────────────────────────────

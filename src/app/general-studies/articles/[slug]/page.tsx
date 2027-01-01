@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { generalStudiesService } from '@/services/general-studies.service';
 import { GSArticleDetailClient } from './ArticleDetailClient';
-import { stripMarkdown } from '@/features/general-studies/lib/study';
+import { markdownExcerpt } from '@/lib/markdown-text';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const description = (
       article.summary?.trim()
         ? stripHtml(article.summary)
-        : stripMarkdown(article.rawContent)
+        : markdownExcerpt(article.rawContent)
     ).slice(0, 160) || undefined;
     const title = `${article.title} — General Studies`;
     return {

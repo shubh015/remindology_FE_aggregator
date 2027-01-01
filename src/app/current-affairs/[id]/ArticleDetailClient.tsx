@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { isValidElement, useMemo, useState, type ReactNode } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -16,6 +18,8 @@ import { SaveNoteButton } from '@/components/notes/SaveNoteButton';
 import { TableOfContents, type TocItem } from '@/components/content/TableOfContents';
 import { useAuthStore } from '@/store/use-auth-store';
 import { TARGET_EXAM_LABELS } from '@/types/auth';
+import { caRawMarkdown } from '@/features/current-affairs/lib/raw-content';
+import { markdownH2s } from '@/lib/markdown-text';
 import type { CurrentAffairsArticle, PracticeQuestion } from '@/types/features';
 import {
   ArrowLeft, ExternalLink, Share2, AlertCircle,
@@ -66,6 +70,23 @@ function resolveExamLabel(key: string) {
 }
 
 // ── Section heading ────────────────────────────────────────────────
+
+function slugify(heading: string): string {
+  return heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/** Plain text of rendered Markdown children, so h2 ids match the TOC built from the source. */
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return '';
+}
+
+// Articles published without AI analysis: the raw text is the whole article.
+const RAW_MD: Components = {
+  h2: ({ children }) => <h2 id={slugify(textOf(children))} className="scroll-mt-24">{children}</h2>,
+};
 
 function SectionHeading({ children }: { children: string }) {
   return <h2 className="doc-h2">{children}</h2>;
@@ -338,8 +359,11 @@ export function ArticleDetailClient() {
       })
     : '';
 
+  // Set only for articles published without AI analysis.
+  const rawMd = caRawMarkdown(article);
+
   const totalWords = [
-    article.summary, ...(article.keyFacts ?? []),
+    rawMd, article.summary, ...(article.keyFacts ?? []),
     article.mainsAngle, ...(ed?.keyFeatures ?? []).map((f) => f.content),
     ...(ed?.mainsAngles ?? []), ...(ed?.wayForward ?? []),
   ].join(' ').split(/\s+/).length;
@@ -358,7 +382,10 @@ export function ArticleDetailClient() {
 
   // Table of contents — built from the exact same guards that decide what
   // renders below, so it never links to a section that isn't actually there.
-  const tocItems: TocItem[] = [
+  const tocItems: TocItem[] = rawMd ? [
+    ...markdownH2s(rawMd).map((label) => ({ id: slugify(label), label })),
+    ...((article.practiceQuestions?.length ?? 0) > 0 ? [{ id: 'practice-mcq', label: 'Practice MCQ' }] : []),
+  ] : [
     { id: 'why-in-news', label: 'Why in News?' },
     ...((ed?.prelimsFacts?.length ?? 0) > 0 ? [{ id: 'prelims-quick-facts', label: 'Prelims Quick Facts' }] : []),
     ...(article.keyFacts.length > 0 ? [{ id: 'key-points', label: 'Key Points' }] : []),
@@ -453,7 +480,7 @@ export function ArticleDetailClient() {
           {article.sourceName && (
             <p className="doc-note flex items-center gap-1.5 text-[12px] mt-3">
               <BadgeCheck className="h-3.5 w-3.5 text-ink-muted" />
-              AI-curated from {article.sourceName}{dateStr ? `, verified ${dateStr}` : ''}
+              {rawMd ? 'From' : 'AI-curated from'} {article.sourceName}{dateStr ? `, verified ${dateStr}` : ''}
             </p>
           )}
         </div>
@@ -479,7 +506,15 @@ export function ArticleDetailClient() {
               </details>
             )}
 
+            {/* Raw article (published without AI analysis) */}
+            {rawMd && (
+              <div className="doc-prose">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={RAW_MD}>{rawMd}</ReactMarkdown>
+              </div>
+            )}
+
             {/* 1 — Why in News */}
+            {!rawMd && (
             <section id="why-in-news" className="scroll-mt-24">
               <SectionHeading>Why in News?</SectionHeading>
               {whyInNews.includes('<') ? (
@@ -493,6 +528,7 @@ export function ArticleDetailClient() {
                 </p>
               )}
             </section>
+            )}
 
             {/* 2 — Prelims Quick Facts table */}
             {(ed?.prelimsFacts?.length ?? 0) > 0 && (
