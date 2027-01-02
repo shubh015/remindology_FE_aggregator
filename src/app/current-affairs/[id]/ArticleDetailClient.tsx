@@ -189,9 +189,16 @@ function MCQSection({ questions }: { questions: PracticeQuestion[] }) {
               <span className="font-label text-[12px] font-medium text-ink-muted shrink-0 mt-0.5">Q{qi + 1}.</span>
               <QuestionText
                 text={q.question}
+                numerals={q.options.some((o) => /\d/.test(o)) ? 'arabic' : 'roman'}
                 introClassName="text-[15px] font-semibold leading-relaxed text-ink"
               />
             </div>
+            {/* Inline questions written without options: reveal the answer instead. */}
+            {q.options.length === 0 && !answered && (
+              <button type="button" onClick={() => pick(qi, q.correct_answer)} className="btn-outline btn-sm">
+                Show answer
+              </button>
+            )}
             <div className="space-y-2">
               {q.options.map((opt, oi) => {
                 const isChosen   = chosen === opt;
@@ -225,15 +232,17 @@ function MCQSection({ questions }: { questions: PracticeQuestion[] }) {
             </div>
             {answered && (
               <div className="rounded-[2px] border border-rule bg-paper-deep p-3.5">
-                {chosen !== correct && (
+                {(chosen !== correct || q.options.length === 0) && (
                   <p className="text-[12px] font-semibold text-ink mb-1.5">
                     ✓ Correct answer: {correct}
                   </p>
                 )}
-                <ExplanationText
-                  text={q.explanation}
-                  className="text-[13px] leading-relaxed text-ink-soft"
-                />
+                {q.explanation && (
+                  <ExplanationText
+                    text={q.explanation}
+                    className="text-[13px] leading-relaxed text-ink-soft"
+                  />
+                )}
               </div>
             )}
           </div>
