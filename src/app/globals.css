@@ -535,6 +535,22 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
   --marker: #FFE34D;
   --tick: #1C6B3C;
 
+  /* Places map: pins by news category, and the map itself */
+  --place-border: #B3261E;
+  --place-defence: #16224F;
+  --place-disaster: #C2410C;
+  --place-summit: #A8560A;
+  --place-environment: var(--tick);
+  --place-heritage: #8A3B6B;
+  --place-economy: #1F5FD0;
+  --place-other: #6D3FA8;
+  --map-sea: #7DB4D8;
+  --map-land: #FDFDFC;
+  --map-india: #FFE98A;
+  --map-border: #5D678D;
+  --map-state: #B79A2C;
+  --map-river: #2C78BD;
+
   --color-paper: var(--chalk-board);
   --color-paper-raised: #FFFFFF;
   --color-paper-deep: var(--chalk-board-deep);

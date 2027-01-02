@@ -43,6 +43,13 @@ Never set a paragraph in Kalam: it is slanted and slow to read at length.
 - Hover on a readable title is a marker sweep (`.gs-sweep`).
 - Everything is off under `prefers-reduced-motion`, and nothing is hidden when it is.
 
+## Places map
+
+- `StoryMap` (`src/features/places-in-news`) plays the news day by day, then offers short explainers from `map-stories.ts`. Add an explainer there.
+- Pin colours are the `--place-*` tokens, one per news category. Each pin also keeps its category glyph, so colour is never the only cue.
+- Fix a missing or misplaced pin in `place-geo.ts`.
+- Borders in `public/maps/places-map.json` come from Natural Earth's India point-of-view edition, simplified.
+
 ## Helping people remember
 
 - Hide answers until asked: `RecallCard`, `RevealCard`, and the "Quick revision" and "Practice questions" sections of a raw note (`RawNote`).
