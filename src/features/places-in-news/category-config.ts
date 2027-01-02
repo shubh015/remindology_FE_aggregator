@@ -1,13 +1,15 @@
 import type { PlaceCategory } from '@/types/features';
 
-// Monochrome scheme: every category shares the same ink tone and is told apart by
-// its glyph (shape + filled/hollow) and its label. `color` stays a hex literal because
+// Categories are told apart by glyph (shape + filled/hollow), label and, on the public
+// map, `pin` colour. Lists and admin stay in one ink tone: `color` stays a hex literal because
 // callers build hex-alpha tints from it (e.g. `${cfg.color}14`).
 export type CategoryGlyphShape = 'circle' | 'square' | 'diamond' | 'triangle';
 
 export interface CategoryConfig {
   label: string;
   color: string;
+  /** Pin and legend colour on the public map. */
+  pin: string;
   shape: CategoryGlyphShape;
   filled: boolean;
 }
@@ -15,20 +17,20 @@ export interface CategoryConfig {
 const INK = '#141414';
 
 export const CATEGORY_CONFIG: Record<PlaceCategory, CategoryConfig> = {
-  'border-dispute':        { label: 'Border Dispute',         color: INK, shape: 'triangle', filled: true  },
-  'defence':                { label: 'Defence',                 color: INK, shape: 'square',   filled: true  },
-  'disaster':               { label: 'Disaster',                color: INK, shape: 'diamond',  filled: true  },
-  'summit-visit':           { label: 'Summit / Visit',          color: INK, shape: 'circle',   filled: true  },
-  'environment-wildlife':   { label: 'Environment & Wildlife',  color: INK, shape: 'circle',   filled: false },
-  'heritage-culture':       { label: 'Heritage & Culture',      color: INK, shape: 'square',   filled: false },
-  'economy-infra':          { label: 'Economy & Infra',         color: INK, shape: 'diamond',  filled: false },
-  'other':                  { label: 'Other',                   color: INK, shape: 'triangle', filled: false },
+  'border-dispute':        { label: 'Border Dispute',         color: INK, pin: 'var(--place-border)', shape: 'triangle', filled: true  },
+  'defence':                { label: 'Defence',                 color: INK, pin: 'var(--place-defence)', shape: 'square',   filled: true  },
+  'disaster':               { label: 'Disaster',                color: INK, pin: 'var(--place-disaster)', shape: 'diamond',  filled: true  },
+  'summit-visit':           { label: 'Summit / Visit',          color: INK, pin: 'var(--place-summit)', shape: 'circle',   filled: true  },
+  'environment-wildlife':   { label: 'Environment & Wildlife',  color: INK, pin: 'var(--place-environment)', shape: 'circle',   filled: false },
+  'heritage-culture':       { label: 'Heritage & Culture',      color: INK, pin: 'var(--place-heritage)', shape: 'square',   filled: false },
+  'economy-infra':          { label: 'Economy & Infra',         color: INK, pin: 'var(--place-economy)', shape: 'diamond',  filled: false },
+  'other':                  { label: 'Other',                   color: INK, pin: 'var(--place-other)', shape: 'triangle', filled: false },
 };
 
 export const CATEGORY_OPTIONS = Object.entries(CATEGORY_CONFIG).map(([value, { label }]) => ({ value, label }));
 
-// Static SVG markup for a category's glyph. Used both inside Leaflet divIcon HTML and
-// in the React legend, so it is a plain string. `stroke` defaults to the ink token.
+// Static SVG markup for a category's glyph. Used in map pins, the
+// legend and lists, so it is a plain string. `stroke` defaults to the ink token.
 export function categoryGlyphSvg(
   category: PlaceCategory,
   size = 10,

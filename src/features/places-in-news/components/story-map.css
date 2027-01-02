@@ -1,0 +1,68 @@
+/* Animated places map (StoryMap.tsx). Colours are tokens from globals.css. */
+.pm-map { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: clamp(520px, calc(100vh - 110px), 700px); border: 2px solid var(--chalk-wood); border-radius: 12px; overflow: hidden; isolation: isolate; background: var(--map-sea); color: var(--color-ink); scroll-margin-top: 84px; }
+.pm-map button { cursor: pointer; }
+.pm-map :focus-visible { outline: 3px solid var(--chalk-yellow); outline-offset: 2px; }
+.pm-stage { position: relative; min-height: 0; overflow: hidden; }
+.pm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.pm-canvas:active { cursor: grabbing; }
+
+.pm-chapters { position: absolute; z-index: 3; left: 12px; right: 12px; top: 12px; display: flex; gap: 6px; overflow-x: auto; padding: 3px; margin: -3px; }
+.pm-chapters button, .pm-tools button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--chalk-wood); background: var(--color-paper-raised); font-size: 15px; font-weight: 500; }
+.pm-chapters button[aria-pressed="true"] { background: var(--chalk-wood); color: var(--chalk-board); }
+.pm-tools { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+.pm-tools button { min-width: 44px; display: grid; place-items: center; }
+.pm-tools button:not(.pm-look) { padding: 0; }
+.pm-credit { position: absolute; z-index: 1; right: 8px; bottom: 6px; padding: 1px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); font-size: 12px; }
+
+.pm-pins { position: absolute; inset: 0; pointer-events: none; }
+.pm-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; }
+.pm-pin[data-active="true"] { z-index: 2; }
+.pm-pin button { position: absolute; left: -22px; top: -40px; width: 44px; height: 44px; pointer-events: auto; }
+.pm-pin svg { position: absolute; left: 7px; top: 3px; width: 30px; height: 38px; fill: var(--pin); stroke: var(--color-paper-raised); stroke-width: 2.5; }
+.pm-pin circle { fill: var(--color-paper-raised); stroke: none; }
+.pm-pin .pm-glyph { position: absolute; left: 17px; top: 12px; width: 10px; height: 10px; }
+.pm-pin .pm-glyph svg { position: static; width: 10px; height: 10px; }
+.pm-label { position: absolute; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border-radius: 6px; background: var(--color-paper-raised); font-size: 14px; line-height: 1.45; font-weight: 700; }
+.pm-pin[data-active="true"] .pm-label { background: var(--marker); }
+.pm-pin::before { content: ""; position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--pin); opacity: 0; }
+.pm-pin-new button { animation: pm-drop .6s var(--wait) cubic-bezier(.3, 1.6, .5, 1) both; }
+.pm-pin-new .pm-label { animation: pm-show .3s calc(var(--wait) + .4s) both; }
+.pm-pin-new::before { animation: pm-ring 1.6s calc(var(--wait) + .4s) ease-out 2; }
+@keyframes pm-drop { from { transform: translateY(-90px); opacity: 0; } }
+@keyframes pm-show { from { opacity: 0; } }
+@keyframes pm-ring { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+.pm-card { position: absolute; z-index: 3; right: 12px; top: 70px; width: 290px; max-height: calc(100% - 180px); overflow-y: auto; padding: 14px 16px; border: 2px solid var(--chalk-wood); border-radius: 12px; background: var(--color-paper-raised); }
+.pm-card h2 { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.15; }
+.pm-card p { margin-top: 6px; font-size: 16px; line-height: 1.5; }
+.pm-card li { padding: 8px 6px; border-radius: 8px; line-height: 1.4; }
+.pm-card ul:not(:empty) { margin: 8px -6px 0; }
+.pm-card li:hover, .pm-card li[data-active="true"] { background: color-mix(in srgb, var(--marker) 40%, transparent); }
+.pm-card li button { display: flex; gap: 10px; width: 100%; text-align: left; }
+.pm-card li button:disabled { cursor: default; }
+.pm-key { flex: none; margin-top: 4px; }
+.pm-card strong, .pm-card small { display: block; }
+.pm-card strong { font-size: 15px; font-weight: 700; }
+.pm-card small { font-size: 14px; color: var(--color-ink-muted); }
+.pm-card a { display: inline-block; margin-left: 22px; padding-block: 6px; font-size: 14px; font-weight: 500; color: var(--chalk-yellow); text-decoration: underline; text-underline-offset: 3px; }
+
+.pm-bar { z-index: 3; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--chalk-wood); color: var(--chalk-board); }
+.pm-bar :focus-visible { outline-color: var(--marker); }
+.pm-bar > button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--chalk-wood-text); font-weight: 500; font-size: 15px; }
+.pm-bar > .pm-play { display: flex; align-items: center; gap: 8px; background: var(--marker); border-color: var(--marker); color: var(--chalk-wood); }
+.pm-ticks { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; }
+.pm-ticks button { flex: 1 0 24px; min-height: 44px; font-size: 14px; }
+.pm-track { display: block; height: 6px; margin-bottom: 3px; border-radius: 3px; overflow: hidden; background: rgb(223 230 251 / .28); }
+.pm-track i { display: block; height: 100%; background: var(--marker); transform-origin: left; }
+.pm-run { animation: pm-fill linear both; }
+@keyframes pm-fill { from { transform: scaleX(0); } }
+
+/* On phones the card sits under the map instead of over it. */
+@media (max-width: 760px) {
+  .pm-map { height: auto; grid-template-rows: 400px auto auto; }
+  .pm-card { position: static; width: auto; max-height: 300px; border: 0; border-radius: 0; border-top: 2px solid var(--chalk-wood); grid-row: 3; }
+  .pm-bar { padding: 8px 10px; gap: 8px; }
+  .pm-bar > button { padding: 0 12px; }
+  .pm-credit { bottom: auto; top: 66px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-map *, .pm-map *::before { animation: none !important; } }

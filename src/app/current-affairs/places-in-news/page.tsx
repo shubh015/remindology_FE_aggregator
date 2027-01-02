@@ -4,20 +4,21 @@ import { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
-  MapPin, List, Map as MapIcon, ChevronDown, ArrowLeft, ArrowRight,
+  MapPin, List, Map as MapIcon, ChevronDown, ArrowLeft,
   AlertCircle, Loader2, MapPinOff, Mountain,
 } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
 import { toISO } from '@/components/ui/calendar';
-import { usePlacesInNewsList, usePlacesInNewsMap } from '@/features/places-in-news/hooks/use-places-in-news';
+import { usePlacesInNewsList } from '@/features/places-in-news/hooks/use-places-in-news';
 import { usePhysicalFeatures } from '@/features/places-in-news/hooks/use-physical-features';
 import { useMapSubjects, useMapCategories } from '@/features/places-in-news/hooks/use-map-taxonomy';
 import { CATEGORY_CONFIG, categoryGlyphSvg } from '@/features/places-in-news/category-config';
+import { geoFor } from '@/features/places-in-news/place-geo';
 import { cn } from '@/lib/utils';
 import type { PlaceInNews } from '@/types/features';
 
-const PlacesMap = dynamic(
-  () => import('@/features/places-in-news/components/PlacesMap').then((m) => m.PlacesMap),
+const StoryMap = dynamic(
+  () => import('@/features/places-in-news/components/StoryMap').then((m) => m.StoryMap),
   {
     ssr: false,
     loading: () => (
@@ -73,11 +74,11 @@ function groupByDate(places: PlaceInNews[]): DateGroup[] {
 
 // ── Day-wise accordion ────────────────────────────────────────────
 
-function CategoryGlyph({ category, size = 10 }: { category: PlaceInNews['category']; size?: number }) {
+function CategoryGlyph({ category, size = 10, stroke }: { category: PlaceInNews['category']; size?: number; stroke?: string }) {
   return (
     <span
       className="inline-flex shrink-0"
-      dangerouslySetInnerHTML={{ __html: categoryGlyphSvg(category, size) }}
+      dangerouslySetInnerHTML={{ __html: categoryGlyphSvg(category, size, stroke) }}
     />
   );
 }
@@ -92,7 +93,7 @@ function PlaceListItem({ place }: { place: PlaceInNews }) {
           <CategoryGlyph category={place.category} size={9} />
           {cfg.label}
         </span>
-        {place.lat == null && (
+        {!geoFor(place) && (
           <span className="ks-tag ks-tag-gold">
             <MapPinOff className="h-3 w-3" />
             Not on map
@@ -153,7 +154,6 @@ export default function PlacesInNewsPage() {
   const [from, setFrom] = useState(daysAgoISO(30));
   const [to, setTo]     = useState(toISO(new Date()));
 
-  const { data: mapPoints, isLoading: mapLoading, isError: mapError } = usePlacesInNewsMap(from, to);
   const { data: places, isLoading: listLoading, isError: listError } = usePlacesInNewsList(from, to);
   const { data: physicalFeatures, isLoading: physicalLoading, isError: physicalError } = usePhysicalFeatures();
 
@@ -283,36 +283,30 @@ export default function PlacesInNewsPage() {
           {/* ── Map view ── */}
           {view === 'map' && (
             <div>
-              {mapError ? (
+              {listError ? (
                 <div className={ERROR_CLS}>
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   Could not load the map. Please try again later.
                 </div>
-              ) : (
-                // isolate: Leaflet's internal zoom-control layer uses z-index:1000, which
-                // would otherwise paint over the page's sticky header (z-50) on scroll —
-                // isolation:isolate scopes it to this box only.
-                <div className="relative isolate rounded-[2px] overflow-hidden border border-rule bg-paper-deep" style={{ height: 560 }}>
-                  {mapLoading ? (
-                    <div className="flex items-center justify-center h-full">
-                      <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
-                    </div>
-                  ) : (
-                    <PlacesMap points={mapPoints ?? []} />
-                  )}
+              ) : listLoading ? (
+                <div className="flex items-center justify-center rounded-[2px] border border-rule bg-paper-deep" style={{ height: 560 }}>
+                  <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
                 </div>
+              ) : (
+                // key: a new date range starts the timeline again from its first day.
+                <StoryMap key={`${from}:${to}`} places={places ?? []} />
               )}
-              {!mapLoading && (mapPoints?.length ?? 0) === 0 && !mapError && (
-                <p className="text-center text-xs text-ink-muted mt-3">
-                  No resolved locations in this date range.
+              {!listLoading && !listError && groups.length === 0 && (
+                <p className="text-center text-sm text-ink-muted mt-3">
+                  No places in this date range. The map stories are still here to explore.
                 </p>
               )}
 
               {/* Category legend */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5">
                 {(Object.keys(CATEGORY_CONFIG) as PlaceInNews['category'][]).map((key) => (
-                  <span key={key} className="flex items-center gap-1.5 text-xs text-ink-muted">
-                    <CategoryGlyph category={key} />
+                  <span key={key} className="flex items-center gap-1.5 text-sm text-ink-muted">
+                    <CategoryGlyph category={key} size={12} stroke={CATEGORY_CONFIG[key].pin} />
                     {CATEGORY_CONFIG[key].label}
                   </span>
                 ))}
