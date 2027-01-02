@@ -55,7 +55,7 @@ export function MobileNav(props: { variant?: 'default' | 'mono' } = {}) {
                   key={label}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className={'text-[15px] py-4 px-2 transition-colors text-ink-soft hover:text-ink border-b border-rule'}
+                  className={'text-[15px] py-4 px-2 transition-colors text-ink-soft hover:text-ink hover:bg-[var(--marker)] border-b border-rule'}
                 >
                   {label}
                 </a>

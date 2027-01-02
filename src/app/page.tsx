@@ -1,55 +1,19 @@
 import Link from 'next/link';
-import { ArrowRight, Mail } from 'lucide-react';
-import { ProductDemo } from '@/components/landing/ProductDemo';
-import { FeatureShowcase } from '@/components/landing/FeatureShowcase';
-import { NewFeatureShowcase } from '@/components/landing/NewFeatureShowcase';
+import { Mail } from 'lucide-react';
 import { FAQAccordion } from '@/components/landing/FAQAccordion';
 import { FAQS } from '@/components/landing/faq-data';
-import { HeroPreview } from '@/components/landing/HeroPreview';
 import { PublicHeader } from '@/components/landing/PublicHeader';
-import { WhyRemindology } from '@/components/landing/WhyRemindology';
 import { Pricing } from '@/components/landing/Pricing';
-import { CurrentAffairsTeaser } from '@/components/landing/CurrentAffairsTeaser';
 import { ImportantBanner } from '@/components/landing/ImportantBanner';
-import { OCRCopyCheckShowcase } from '@/components/landing/OCRCopyCheckShowcase';
-import { UPSCPrepGrid } from '@/components/landing/UPSCPrepGrid';
 import { Logo } from '@/components/landing/Logo';
-import { chalkFontVars } from './chalk-fonts';
-
-// Chalkboard theme: `.theme-chalk` layers on top of `.theme-mono`, re-mapping
-// the same tokens and utility classes (.eyebrow, .section-title, .btn-ink,
-// .card-quiet, ...) to a green-board / wood-frame / chalk-yellow palette.
-// See the ".theme-chalk" block in globals.css and ./chalk-fonts.ts.
-
-function SectionHeader({
-  eyebrow,
-  title,
-  muted,
-  lead,
-  center = false,
-}: {
-  eyebrow: string;
-  title: string;
-  muted?: string;
-  lead?: React.ReactNode;
-  center?: boolean;
-}) {
-  return (
-    <div className={`grid gap-4 mb-12 sm:mb-14 ${center ? 'justify-items-center text-center' : ''}`}>
-      <span className="eyebrow">{eyebrow}</span>
-      <h2 className="section-title max-w-[18ch]">
-        {title}
-        {muted && (
-          <>
-            {' '}
-            <span className="text-ink-muted">{muted}</span>
-          </>
-        )}
-      </h2>
-      {lead && <p className="section-lead">{lead}</p>}
-    </div>
-  );
-}
+import { NotebookHero } from '@/components/landing/home/NotebookHero';
+import { MemoryCurve } from '@/components/landing/home/MemoryCurve';
+import { FrontPage } from '@/components/landing/home/FrontPage';
+import { FeatureNotebook } from '@/components/landing/home/FeatureNotebook';
+import { Corrections } from '@/components/landing/home/Corrections';
+import { InView } from '@/components/landing/home/InView';
+import { notebookFontVars } from './notebook-fonts';
+import './home.css';
 
 const SOCIALS = [
   { label: 'X (Twitter)', href: '#', path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
@@ -75,7 +39,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className={`theme-mono theme-chalk ${chalkFontVars} relative min-h-screen`}>
+    <div className={`theme-mono theme-chalk ${notebookFontVars} relative min-h-screen`}>
 
       {/* Floating "important update" card, shown only when an admin has flagged an article */}
       <ImportantBanner />
@@ -100,290 +64,83 @@ export default function LandingPage() {
 
       <PublicHeader />
 
-      <main>
-        {/* ═══ HERO ═══════════════════════════════════════════════ */}
-        <section className="ks-section" style={{ paddingBottom: 48 }}>
+      <main className="nb-home">
+        {/* ═══ HERO: the product, shown working ═══════════════════ */}
+        <section className="nb-hero">
           <div className="ks-container">
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] gap-14 lg:gap-16 items-center">
-
-              <div className="grid gap-7 max-w-[620px] justify-items-center text-center lg:justify-items-start lg:text-left mx-auto lg:mx-0">
-                <span className="eyebrow">
-                  <span className="eyebrow-dot" aria-hidden="true" />
-                  AI study OS · UPSC · SSC · State PSC
-                </span>
-
-                <h1 className="display-title max-w-[9em]">
-                  Your personal <span className="chalk-underline">learning intelligence.</span>
-                </h1>
-
-                <p className="m-0 max-w-[52ch] text-ink-soft text-[1.125rem]" style={{ lineHeight: 1.6 }}>
-                  Upload any chapter and get instant summaries, revision notes, MCQs and answer
-                  evaluation. Coaching-level prep, without the fees.
+            <div className="nb-hero-top">
+              <h1>Read it once. Remember it on exam day.</h1>
+              <div>
+                <p>
+                  Remindology turns what you read for UPSC, SSC and State PSC into short notes,
+                  then tests you on them.
                 </p>
-
-                <div className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto">
-                  <Link href="/signup" className="btn-ink">
-                    Get started free
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a href="#features" className="btn-outline">
-                    See how it works
-                  </a>
+                <div className="flex flex-wrap gap-3 mt-5">
+                  <Link href="/signup" className="nb-btn is-marker">Start free</Link>
+                  <Link href="/current-affairs" className="nb-btn is-outline">Read today&apos;s news</Link>
                 </div>
-
-                <dl className="grid grid-cols-3 gap-8 pt-6 mt-1 border-t border-rule w-full max-w-md">
-                  {[
-                    { v: '14', l: 'AI study tools' },
-                    { v: '4', l: 'GS papers' },
-                    { v: 'Free', l: 'To start' },
-                  ].map(s => (
-                    <div key={s.l} className="grid gap-1.5">
-                      <dt className="order-2 chalk-hand text-[1.05rem] text-ink-muted">{s.l}</dt>
-                      <dd className="order-1 m-0 font-display font-extrabold text-[2.25rem] leading-none text-gold">{s.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <ul className="flex flex-wrap justify-center lg:justify-start gap-2 list-none p-0 m-0" aria-label="Syllabus covered">
-                  {['GS I · History & Geography', 'GS II · Polity & IR', 'GS III · Economy & Env', 'GS IV · Ethics', 'Daily Current Affairs'].map(c => (
-                    <li key={c} className="chalk-chip"><i aria-hidden="true">✓</i>{c}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="chalk-slate w-full min-w-0 max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end">
-                <HeroPreview />
               </div>
             </div>
+            <NotebookHero />
+          </div>
+        </section>
 
-            {/* Chalk equation: what a single upload turns into */}
-            <p className="chalk-eq text-center mt-20 mb-0">
-              <span className="chalk-circle">1 chapter</span>
-              <span className="op">=</span><b>1 summary</b>
-              <span className="op">+</span><b>4 revision notes</b>
-              <span className="op">+</span><b>5 MCQs</b>
-              <span className="op">+</span><b>6 key topics</b>
-              <span className="op">→</span>in under 10 seconds
+        <section className="nb-section">
+          <div className="ks-container"><MemoryCurve /></div>
+        </section>
+
+        <section id="current-affairs" className="nb-section is-tinted">
+          <div className="ks-container">
+            <h2 className="nb-h2">This morning&apos;s paper, already marked</h2>
+            <p className="nb-lead">
+              Each story is stamped with its GS paper and comes with background, Prelims facts, a
+              Mains question and MCQs. No sign-up needed.
             </p>
-
-            {/* Proof notes pinned to the board */}
-            <div className="grid sm:grid-cols-3 gap-8 mt-14">
-              <div className="chalk-paper chalk-tilt-l relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
-                <span className="chalk-pin" aria-hidden="true" />
-                <span className="card-title chalk-hand text-[1.5rem]!">Start for free</span>
-                <span className="text-sm text-ink-muted">No credit card. First study kit in seconds.</span>
-                <Link href="/signup" className="ks-link text-sm font-medium mt-2 justify-self-start">
-                  Create an account →
-                </Link>
-              </div>
-              <div className="chalk-paper chalk-paper-yellow chalk-tilt-r relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
-                <span className="chalk-pin" aria-hidden="true" />
-                <span className="card-title chalk-hand text-[1.5rem]!">14 AI study tools</span>
-                <span className="text-sm text-ink-muted">One upload does it all: notes, MCQs, topics and more.</span>
-              </div>
-              <div className="chalk-paper chalk-tilt-l relative bg-paper p-6 pt-7 grid gap-1.5 content-start">
-                <span className="chalk-pin" aria-hidden="true" />
-                <span className="card-title chalk-hand text-[1.5rem]!">General Studies &amp; Current Affairs</span>
-                <span className="text-sm text-ink-muted">Free to read, updated daily.</span>
-              </div>
-            </div>
+            <FrontPage />
+            <p className="nb-aside font-bold"><Link href="/current-affairs" className="nb-more">See all current affairs</Link></p>
           </div>
         </section>
 
-        {/* ═══ PRODUCT DEMO ═══════════════════════════════════════ */}
-        <section className="ks-section">
+        <section id="features" className="nb-section">
           <div className="ks-container">
-            <SectionHeader
-              eyebrow="See it in action"
-              title="Paste material."
-              muted="Get study tools."
-              lead="No formatting required. No prompt engineering. Select an exam type below and watch it work."
-            />
-            <div className="chalk-slate">
-              <ProductDemo />
-            </div>
+            <h2 className="nb-h2">Open the notebook</h2>
+            <p className="nb-lead">Here is what&apos;s inside, and what you can use today.</p>
+            <FeatureNotebook />
           </div>
         </section>
 
-        {/* ═══ CURRENT AFFAIRS TEASER (renders its own section) ═══ */}
-        <CurrentAffairsTeaser />
+        <section id="why" className="nb-section is-tinted">
+          <div className="ks-container"><Corrections /></div>
+        </section>
 
-        {/* ═══ FEATURE SHOWCASE ═══════════════════════════════════ */}
-        <section id="features" className="ks-section">
+        <section id="pricing" className="nb-section">
           <div className="ks-container">
-            <SectionHeader
-              eyebrow="What's inside"
-              title="Six tools."
-              muted="One upload."
-              lead="Everything a student needs to turn passive reading into active exam prep, rotating below automatically."
-            />
-            <div className="chalk-slate">
-              <FeatureShowcase />
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ NEW FEATURES ═══════════════════════════════════════ */}
-        <section id="new-features" className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="Just shipped · 8 new features"
-              title="Beyond notes."
-              muted="A full exam OS."
-              lead="Eight new tools, from a daily streak challenge to a 30-day AI study plan. Click any feature to see a live preview."
-            />
-            <div className="chalk-slate">
-              <NewFeatureShowcase />
-            </div>
-            <div className="mt-12">
-              <Link href="/signup" className="btn-ink">
-                Try all 8 features free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ OCR COPY CHECK ═════════════════════════════════════ */}
-        <section className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="Just shipped · Answer writing"
-              title="Stop copying."
-              muted="Start thinking."
-              lead="The UPSC examiner rewards original analysis, not textbook regurgitation. Our OCR copy check catches it before they do."
-            />
-            <OCRCopyCheckShowcase />
-          </div>
-        </section>
-
-        {/* ═══ HOW IT WORKS ═══════════════════════════════════════ */}
-        <section id="how-it-works" className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="How it works"
-              title="Three steps."
-              muted="Zero friction."
-              lead="No onboarding checklist. No configuration. You study, and Remindology handles the rest."
-            />
-            <ol className="grid md:grid-cols-3 gap-x-10 gap-y-10 list-none p-0 m-0">
-              {[
-                { n: '01', title: 'Paste your material', desc: 'Drop in any chapter, article, or notes. Text from any subject and any exam.' },
-                { n: '02', title: 'AI builds your study kit', desc: 'Summaries, revision notes, MCQs, and key topics, all in under 10 seconds.' },
-                { n: '03', title: 'Study and revise', desc: 'Everything is saved in your dashboard. Search and revisit any time before your exam.' },
-              ].map((step, i) => (
-                <li key={step.n} className="chalk-step grid gap-3 pt-6">
-                  <span className="chalk-step-num" style={{ color: ['var(--chalk-yellow)', 'var(--chalk-mint)', 'var(--chalk-pink)'][i] }}>
-                    {Number(step.n)}
-                  </span>
-                  <h3 className="card-title m-0">{step.title}</h3>
-                  <p className="m-0 text-[16px] text-ink-soft" style={{ lineHeight: 1.7 }}>{step.desc}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ═══ WHY REMINDOLOGY ════════════════════════════════════ */}
-        <section id="why" className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="Why Remindology"
-              title="The grind, or"
-              muted="the shortcut."
-              lead="The same prep, minus the hours of manual work. Here's exactly what changes when AI does the heavy lifting."
-            />
-            <div className="max-w-4xl">
-              <WhyRemindology />
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ STATS STRIP ════════════════════════════════════════ */}
-        <section className="chalk-wood chalk-ledge">
-          <div className="ks-container py-14">
-            <dl className="grid grid-cols-2 md:grid-cols-4 gap-10">
-              {[
-                { v: '10 sec', l: 'From material to full study kit' },
-                { v: '5+ hrs', l: 'Saved every week' },
-                { v: '14', l: 'AI-powered study tools' },
-                { v: '3', l: 'Exam families supported' },
-              ].map(s => (
-                <div key={s.l} className="grid gap-2">
-                  <dt className="order-2 leading-snug">{s.l}</dt>
-                  <dd className="order-1 m-0 text-[3.25rem] leading-none">{s.v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* ═══ UPSC PREP HUB ══════════════════════════════════════ */}
-        <section id="testimonials" className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="UPSC prep hub"
-              title="Everything you need for"
-              muted="UPSC preparation."
-              lead="A curated collection of resources, study kits, and tools designed to optimise your syllabus coverage."
-            />
-          </div>
-          <UPSCPrepGrid />
-        </section>
-
-        {/* ═══ PRICING ════════════════════════════════════════════ */}
-        <section id="pricing" className="ks-section">
-          <div className="ks-container">
-            <SectionHeader
-              eyebrow="Pricing"
-              title="Start free."
-              muted="Upgrade when ready."
-              lead="No credit card to begin. Cancel anytime. Pick the plan that matches how serious your prep is."
-            />
+            <h2 className="nb-h2">Start free</h2>
+            <p className="nb-lead">You don&apos;t need a credit card. Pro isn&apos;t open yet.</p>
             <Pricing />
-            <p className="font-label text-[11px] uppercase tracking-[0.12em] text-ink-muted mt-10">
-              Prices in INR · GST included where applicable · Founder pricing, locked in for early users
+            <p className="nb-aside text-[15px] text-ink-muted">
+              Prices in INR, GST included where applicable. Founder pricing, locked in for early users.
             </p>
           </div>
         </section>
 
-        {/* ═══ FAQ ════════════════════════════════════════════════ */}
-        <section id="faq" className="ks-section">
+        <section id="faq" className="nb-section pt-0!">
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
           />
-          <div className="ks-container grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-x-16">
-            <SectionHeader
-              eyebrow="FAQ"
-              title="Common questions,"
-              muted="clear answers."
-              lead="Everything you need to know about Remindology and how it works for your exam preparation."
-            />
+          <div className="ks-container nb-split">
+            <h2 className="nb-h2">Questions students ask</h2>
             <FAQAccordion />
           </div>
         </section>
 
-        {/* ═══ CTA ════════════════════════════════════════════════ */}
-        <section className="ks-section">
+        <InView className="nb-end">
           <div className="ks-container">
-            <div className="chalk-frame grid justify-items-center text-center gap-6 py-14 px-6 sm:px-10">
-              <span className="eyebrow">
-                <span className="eyebrow-dot" aria-hidden="true" />
-                Students across India are already using it
-              </span>
-              <h2 className="display-title max-w-[12em]">Ready to study smarter?</h2>
-              <p className="section-lead max-w-[46ch]">
-                Upload your first piece of study material and get a summary, revision notes,
-                and MCQs in seconds, for free.
-              </p>
-              <Link href="/signup" className="btn-ink mt-2">
-                Get started free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            <h2 className="nb-h2">Bring the chapter you&apos;re reading now</h2>
+            <Link href="/signup" className="nb-btn is-navy">Start free</Link>
           </div>
-        </section>
+        </InView>
       </main>
 
       {/* ═══ FOOTER ═════════════════════════════════════════════ */}

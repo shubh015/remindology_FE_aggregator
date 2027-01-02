@@ -1,20 +1,13 @@
 'use client';
 
-import { createElement, useMemo, useState } from 'react';
-import {
-  Axe, BookOpen, Coins, Crown, Globe, Landmark, Scale, ScrollText, Ship, Swords, Wheat,
-  Factory, Flag, Flame, Castle, TrainFront, Vote, Check, X, Eye, RotateCcw, type LucideIcon,
-} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check, X, Eye, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getGSIcon } from './gs-icons';
-import type { EraIconKey } from '../lib/catalog';
-import {
-  highlight, toFacts, type QuickCheckItem, type TopicIconKey, topicIcon,
-} from '../lib/study';
+import { highlight, toFacts, type QuickCheckItem } from '../lib/study';
 
 // ── Highlighted text ─────────────────────────────────────────────
 
-/** Names in bold chalk white, dates in yellow — yellow means "must remember". */
+/** Names in bold, dates under the yellow marker: yellow means "must remember". */
 export function StudyText({ text }: { text: string }) {
   const segments = useMemo(() => highlight(text), [text]);
   return (
@@ -159,7 +152,7 @@ export function QuickCheck({
       <div className="flex items-center justify-between gap-3 flex-wrap" aria-live="polite">
         <p className="gs-hand-label m-0!">
           {done
-            ? score === items.length ? `${score} / ${items.length} — perfect recall!` : `${score} / ${items.length} — revisit the yellow dates above`
+            ? score === items.length ? `${score} / ${items.length} from memory. It stuck.` : `${score} / ${items.length} . Go back to the yellow dates above.`
             : `${answered} of ${items.length} answered`}
         </p>
         {done && (
@@ -169,47 +162,5 @@ export function QuickCheck({
         )}
       </div>
     </div>
-  );
-}
-
-// ── Topic icon ───────────────────────────────────────────────────
-
-const ICONS: Record<TopicIconKey, LucideIcon> = {
-  coins: Coins, scroll: ScrollText, axe: Axe, wheat: Wheat, landmark: Landmark,
-  crown: Crown, swords: Swords, ship: Ship, scale: Scale, globe: Globe,
-  flame: Flame, flag: Flag, factory: Factory, book: BookOpen,
-};
-
-export function TopicIcon({ title, className }: { title: string; className?: string }) {
-  const Icon = ICONS[topicIcon(title)];
-  return (
-    <span className={cn('gs-topic-icon', className)} aria-hidden="true">
-      <Icon strokeWidth={1.6} />
-    </span>
-  );
-}
-
-const ERA_ICONS: Record<EraIconKey, LucideIcon> = {
-  coins: Coins, castle: Castle, train: TrainFront, vote: Vote, globe: Globe,
-};
-
-export function EraIcon({ icon, className }: { icon: EraIconKey; className?: string }) {
-  const Icon = ERA_ICONS[icon];
-  return (
-    <span className={cn('gs-topic-icon', className)} aria-hidden="true">
-      <Icon strokeWidth={1.6} />
-    </span>
-  );
-}
-
-const SUBJECT_ICONS: Record<string, LucideIcon> = { history: Crown, polity: Scale };
-
-export function SubjectIcon({ slug, name, className }: { slug: string; name: string; className?: string }) {
-  // Looked up, not created — createElement keeps the compiler rule happy.
-  const icon = SUBJECT_ICONS[slug] ?? getGSIcon(slug || name);
-  return (
-    <span className={cn('gs-topic-icon', className)} aria-hidden="true">
-      {createElement(icon, { strokeWidth: 1.6 })}
-    </span>
   );
 }

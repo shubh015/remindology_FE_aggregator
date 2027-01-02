@@ -2,11 +2,11 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, AlertCircle, Check, Play, Bookmark } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertCircle, Bookmark } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useStudyProgress } from '../hooks/use-study-progress';
-import { TopicIcon } from './StudyKit';
+import { TopicTitle } from './TopicTitle';
 import { topicHook } from '../lib/study';
 import type { GSArticle } from '@/types/features';
 
@@ -34,7 +34,7 @@ export function StudyPathView({
   articles: GSArticle[];
   isLoading?: boolean;
   isError?: boolean;
-  /** Shown inside the board when there are no topics. */
+  /** Shown when there are no topics. */
   empty: ReactNode;
 }) {
   const hydrated = useHydrated();
@@ -89,7 +89,7 @@ export function StudyPathView({
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : allDone ? (
-              <span className="gs-hand-label m-0!">All done — revise the bookmarked ones</span>
+              <span className="gs-hand-label m-0!">All done. Revise the ones you bookmarked.</span>
             ) : null}
           </div>
         )}
@@ -97,7 +97,7 @@ export function StudyPathView({
 
       {/* ── Study path ── */}
       <section className="ks-container pb-16">
-        <div className="chalk-reading max-w-[880px]">
+        <div>
           {ordered.length >= FILTER_THRESHOLD && (
             <div className="gs-filters" role="group" aria-label="Filter topics">
               {([['all', 'All'], ['unread', 'Not read'], ['revise', 'To revise']] as const).map(([id, label]) => (
@@ -112,14 +112,14 @@ export function StudyPathView({
                 <li key={i} className="gs-row">
                   <span className="gs-step">{i}</span>
                   <span className="flex-1 space-y-2">
-                    <Skeleton className="h-5 w-2/3 rounded-[2px] bg-white/10" />
-                    <Skeleton className="h-4 w-1/2 rounded-[2px] bg-white/5" />
+                    <Skeleton className="h-5 w-2/3 rounded-[2px]" />
+                    <Skeleton className="h-4 w-1/2 rounded-[2px]" />
                   </span>
                 </li>
               ))}
             </ol>
           ) : isError ? (
-            <div className="flex items-center gap-2 p-2 text-[#F4A6A6]">
+            <div className="gs-error py-6">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               Could not load topics. Please try again later.
             </div>
@@ -128,6 +128,7 @@ export function StudyPathView({
               <ol className="gs-path">
                 {visible.map(({ a, n }) => {
                   const read = isRead(a.slug);
+                  const hook = topicHook(a);
                   const isNext = a.slug === next?.slug && readCount > 0;
                   const first = a.slug === next?.slug && readCount === 0;
                   return (
@@ -136,20 +137,18 @@ export function StudyPathView({
                         href={`/general-studies/articles/${a.slug}`}
                         className={cn('gs-row', read && 'is-read', (isNext || first) && 'is-next')}
                       >
-                        <span className="gs-step" aria-hidden="true">
-                          {read ? <Check className="h-4 w-4" strokeWidth={3} /> : (isNext || first) ? <Play className="h-3.5 w-3.5 fill-current" /> : n}
-                        </span>
-                        <TopicIcon title={a.title} className="hidden sm:inline-flex" />
+                        <span className="gs-step" aria-hidden="true">{n}</span>
                         <span className="min-w-0 flex-1">
                           <span className="gs-row-title">
                             <span className="sr-only">Topic {n}{read ? ', done' : ''}: </span>
-                            {a.title}
+                            <span className="gs-sweep"><TopicTitle title={a.title} /></span>
                           </span>
-                          <span className="gs-row-hook">{topicHook(a)}</span>
+                          {hook && <span className="gs-row-hook">{hook}</span>}
                         </span>
                         <span className="gs-row-side">
                           {first && <span className="gs-badge">Start here</span>}
                           {isNext && <span className="gs-badge">Next</span>}
+                          {read && <span className="gs-badge" aria-hidden="true">Read</span>}
                           {isRevise(a.slug) && <Bookmark className="h-3.5 w-3.5 fill-current text-[var(--chalk-yellow)]" aria-label="Saved to revision" />}
                           {a.readTimeMins > 0 && <span className="gs-row-min">{a.readTimeMins} min</span>}
                         </span>
@@ -168,7 +167,7 @@ export function StudyPathView({
                     ? allDone ? 'Finished this topic?' : 'After this topic'
                     : allDone ? `Finished all ${ordered.length}?` : `After all ${ordered.length} topics`}
                 </span>
-                <span className="flex items-center gap-1.5 font-semibold text-white">
+                <span className="flex items-center gap-1.5">
                   Test yourself with daily MCQs<ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </Link>

@@ -1,4 +1,5 @@
 import type { GSArticle, GSFaq } from '@/types/features';
+import { rawPractice } from './raw-note';
 
 /**
  * Helpers that turn AI-written GS article text into revision-friendly pieces:
@@ -153,7 +154,7 @@ export function highlight(text: string): Segment[] {
   return out;
 }
 
-// ── Hooks, order, icons ───────────────────────────────────────────
+// ── Hooks, order ───────────────────────────────────────────
 
 const wordCount = (s: string) => s.trim().split(/\s+/).length;
 
@@ -165,9 +166,13 @@ export function openingFaq(article: Pick<GSArticle, 'faqs'>): GSFaq | null {
 }
 
 /** One short line (≤ 12 words) for a topic row, never cut mid-sentence. */
-export function topicHook(article: Pick<GSArticle, 'faqs' | 'summary'>): string {
+export function topicHook(article: Pick<GSArticle, 'faqs' | 'summary'> & Partial<Pick<GSArticle, 'rawContent'>>): string {
   const q = openingFaq(article);
   if (q && wordCount(q.question) <= 12) return q.question;
+  // Notes without AI analysis have no summary; their practice questions do the job.
+  if (!article.summary?.trim()) {
+    return rawPractice(article).find((p) => wordCount(p.question) <= 12)?.question ?? '';
+  }
   const first = splitSentences(article.summary)[0] ?? '';
   const cleaned = first
     .replace(/^(?:This|The)\s+(?:article|note|chapter)\s+(?:explores|outlines|covers|discusses|describes|examines|highlights)\s+(?:the\s+)?/i, '')
@@ -231,30 +236,6 @@ export function studyOrder<T extends Pick<GSArticle, 'title' | 'publishedAt'>>(a
     if (r !== 0) return r;
     return new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime();
   });
-}
-
-export type TopicIconKey =
-  | 'coins' | 'scroll' | 'axe' | 'wheat' | 'landmark' | 'crown' | 'swords' | 'ship' | 'scale' | 'globe'
-  | 'flame' | 'flag' | 'factory' | 'book';
-
-const ICON_KEYS: [RegExp, TopicIconKey][] = [
-  [/coin|numismatic|archaeolog|inscription/i, 'coins'],
-  [/bhakti|sufi|reform|renaissance|samaj|relig/i, 'flame'],
-  [/literary|text|scripture|veda|literature|\bsources?\b/i, 'scroll'],
-  [/palaeolithic|paleolithic|mesolithic|hunter|stone/i, 'axe'],
-  [/neolithic|chalcolithic|farm|agricultur|land revenue|settlement/i, 'wheat'],
-  [/harappa|indus|temple|architecture|monument/i, 'landmark'],
-  [/national|congress|gandhi|swadeshi|non-cooperation|civil disobedience|quit india|freedom|independence/i, 'flag'],
-  [/maurya|gupta|mughal|sultanate|maratha|vijayanagara|rajput|chola|empire|dynast|kingdom|king/i, 'crown'],
-  [/drain|econom|industr|railway/i, 'factory'],
-  [/war|revolt|battle|invasion|mutiny|1857|plassey|buxar|anglo-/i, 'swords'],
-  [/trade|maritime|port|european|portuguese|dutch|east india company/i, 'ship'],
-  [/constitution|polity|law|court|ethic/i, 'scale'],
-  [/world|international|geograph/i, 'globe'],
-];
-
-export function topicIcon(title: string): TopicIconKey {
-  return ICON_KEYS.find(([re]) => re.test(title))?.[1] ?? 'book';
 }
 
 // ── Quick check ───────────────────────────────────────────────────

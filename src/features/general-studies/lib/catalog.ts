@@ -42,28 +42,25 @@ export function totalMinutes(articles: Pick<GSArticle, 'readTimeMins'>[]): numbe
 
 // ── History eras ─────────────────────────────────────────────────
 
-export type EraIconKey = 'coins' | 'castle' | 'train' | 'vote' | 'globe';
-
 export interface EraInfo {
   label: string;
   span: string;
   question: string;
-  icon: EraIconKey;
   /** Shown beside the timeline rather than on it. */
   alongside?: boolean;
 }
 
 const ERAS: [RegExp, EraInfo][] = [
-  [/ancient/i, { label: 'Ancient', span: 'Prehistory to c. 8th century', question: 'How do we know what we know?', icon: 'coins' }],
-  [/medieval/i, { label: 'Medieval', span: 'c. 8th to 18th century', question: 'How did new empires rule India?', icon: 'castle' }],
-  [/post-independence|after 1947/i, { label: 'After 1947', span: '1947 onwards', question: 'How was a new nation built?', icon: 'vote' }],
-  [/modern/i, { label: 'Modern', span: '18th century to 1947', question: 'How did a company take over?', icon: 'train' }],
-  [/world/i, { label: 'World History', span: 'Global', question: 'What shaped the modern world?', icon: 'globe', alongside: true }],
+  [/ancient/i, { label: 'Ancient', span: 'Prehistory to c. 8th century', question: 'How do we know what we know?' }],
+  [/medieval/i, { label: 'Medieval', span: 'c. 8th to 18th century', question: 'How did new empires rule India?' }],
+  [/post-independence|after 1947/i, { label: 'After 1947', span: '1947 onwards', question: 'How was a new nation built?' }],
+  [/modern/i, { label: 'Modern', span: '18th century to 1947', question: 'How did a company take over?' }],
+  [/world/i, { label: 'World History', span: 'Global', question: 'What shaped the modern world?', alongside: true }],
 ];
 
 export function eraInfo(slugOrName: string, fallbackName: string): EraInfo {
   return ERAS.find(([re]) => re.test(slugOrName))?.[1]
-    ?? { label: fallbackName, span: '', question: `What should you know about ${fallbackName}?`, icon: 'globe' };
+    ?? { label: fallbackName, span: '', question: `What should you know about ${fallbackName}?` };
 }
 
 // ── Study paths ──────────────────────────────────────────────────
