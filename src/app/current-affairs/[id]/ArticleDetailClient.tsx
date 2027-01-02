@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { markKeyFact } from '@/components/content/mark-key-fact';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import { currentAffairsService } from '@/services/current-affairs.service';
 import type { RelatedPYQ } from '@/services/current-affairs.service';
@@ -86,6 +87,8 @@ function textOf(node: ReactNode): string {
 // Articles published without AI analysis: the raw text is the whole article.
 const RAW_MD: Components = {
   h2: ({ children }) => <h2 id={slugify(textOf(children))} className="scroll-mt-24">{children}</h2>,
+  p: ({ children }) => <p>{markKeyFact(children)}</p>,
+  li: ({ children }) => <li>{markKeyFact(children)}</li>,
 };
 
 function SectionHeading({ children }: { children: string }) {

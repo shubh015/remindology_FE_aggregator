@@ -1,14 +1,10 @@
 'use client';
 
-import {
-  isValidElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import ReactMarkdown, { type Components } from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import {
-  ArrowLeft, ArrowRight, AlertCircle, List, BadgeCheck, Bookmark, Zap, BookOpenText, CheckCircle2,
+  ArrowLeft, ArrowRight, AlertCircle, List, BadgeCheck, Bookmark, Zap, BookOpenText,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -19,11 +15,15 @@ import { useStudyProgress, type StudyMode } from '@/features/general-studies/hoo
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import { TableOfContents, type TocItem } from '@/components/content/TableOfContents';
 import {
-  FactList, FactLines, QuickCheck, RevealCard, StudyText, TopicIcon,
+  FactList, FactLines, QuickCheck, RevealCard, StudyText,
 } from '@/features/general-studies/components/StudyKit';
 import {
   buildQuickCheck, hasAiOutput, openingFaq, stripHtml, studyOrder, topicHook,
 } from '@/features/general-studies/lib/study';
+import { RawNote } from '@/features/general-studies/components/RawNote';
+import { ReadingProgress } from '@/features/general-studies/components/ReadingProgress';
+import { TopicTitle } from '@/features/general-studies/components/TopicTitle';
+import { isPracticeHeading, isRevisionHeading, splitTopicTitle } from '@/features/general-studies/lib/raw-note';
 import { markdownH2s } from '@/lib/markdown-text';
 import { useAuthStore } from '@/store/use-auth-store';
 import { reportHref } from '@/features/general-studies/lib/catalog';
@@ -32,19 +32,6 @@ import type { GSArticle } from '@/types/features';
 function slugify(heading: string): string {
   return heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
-
-/** Plain text of rendered Markdown children, so h2 ids match the TOC built from the source. */
-function textOf(node: ReactNode): string {
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join('');
-  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
-  return '';
-}
-
-// Articles published without AI analysis: the raw Markdown is the whole note.
-const RAW_MD: Components = {
-  h2: ({ children }) => <h2 id={slugify(textOf(children))}>{children}</h2>,
-};
 
 const noopSubscribe = () => () => {};
 /** False on the server and during hydration, true after — for localStorage-backed state. */
@@ -79,7 +66,7 @@ function ModeToggle({ mode, onChange }: { mode: StudyMode; onChange: (m: StudyMo
     { id: 'full', label: 'Full notes', Icon: BookOpenText },
   ];
   return (
-    <div className="gs-mode" role="group" aria-label="Reading mode">
+    <div className="gs-ways" role="group" aria-label="Reading mode">
       {opts.map(({ id, label, Icon }) => (
         <button key={id} type="button" aria-pressed={mode === id} onClick={() => onChange(id)}>
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />{label}
@@ -114,6 +101,7 @@ export function GSArticleDetailClient() {
   const nextArticle = position >= 0
     ? path.slice(position + 1).find((a) => !progress.isRead(a.slug)) ?? path[position + 1]
     : undefined;
+  const nextHook = nextArticle ? topicHook(nextArticle) : '';
   const readCount = hydrated ? path.filter((a) => progress.isRead(a.slug)).length : 0;
 
   const opener = useMemo(() => (article ? openingFaq(article) : null), [article]);
@@ -126,6 +114,7 @@ export function GSArticleDetailClient() {
   // Sections the reader has scrolled through, for the "x of n" bar.
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const endRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
 
   const aiOutput = article ? hasAiOutput(article) : true;
 
@@ -198,10 +187,13 @@ export function GSArticleDetailClient() {
     ? category ? `/general-studies/${subject.slug}/${category.slug}` : `/general-studies/${subject.slug}`
     : '/general-studies';
   const seenCount = tocItems.filter((t) => seen.has(t.id)).length;
+  const revision = aiOutput ? undefined : tocItems.find((t) => isRevisionHeading(t.label));
+  const practice = aiOutput ? undefined : tocItems.find((t) => isPracticeHeading(t.label));
   const saved = hydrated && progress.isRevise(article.slug);
 
   return (
-    <div className="gs-study font-ui text-ink-soft">
+    <div className="gs-study">
+      <ReadingProgress target={articleRef} />
 
       {/* ── Short title area ── */}
       <header className="ks-container pt-8 pb-6">
@@ -215,32 +207,31 @@ export function GSArticleDetailClient() {
           )}
         </div>
 
-        <div className="flex items-start gap-4">
-          <TopicIcon title={article.title} className="hidden sm:inline-flex mt-1" />
-          <div className="min-w-0 flex-1">
-            <h1 className="gs-title">{article.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="gs-meta">
-                {article.readTimeMins > 0 && <span>{article.readTimeMins} min</span>}
-                {paper && <span>{paper}</span>}
-                <span>Prelims + Mains</span>
-              </p>
-              {aiOutput && <ModeToggle mode={mode} onChange={progress.setMode} />}
-            </div>
-            {path.length > 1 && parentName && (
-              <div className="mt-4 max-w-md">
-                <ProgressBar value={readCount} total={path.length} label={`${readCount} of ${path.length} done in ${parentName}`} />
-              </div>
-            )}
+        <h1 className="gs-title is-article"><TopicTitle title={article.title} /></h1>
+        <p className="gs-meta mt-3">
+          {article.readTimeMins > 0 && <span>{article.readTimeMins} min</span>}
+          {paper && <span>{paper}</span>}
+          <span>Prelims and Mains</span>
+        </p>
+        {path.length > 1 && parentName && (
+          <div className="mt-4 max-w-md">
+            <ProgressBar value={readCount} total={path.length} label={`${readCount} of ${path.length} done in ${parentName}`} />
           </div>
-        </div>
+        )}
+        {aiOutput ? <ModeToggle mode={mode} onChange={progress.setMode} /> : (
+          <nav className="gs-ways" aria-label="Ways to study this note">
+            <a href="#note" className="is-main">Read it all{article.readTimeMins > 0 && `, ${article.readTimeMins} min`}</a>
+            {revision && <a href={`#${revision.id}`}>Quick revision</a>}
+            {practice && <a href={`#${practice.id}`}>Practice questions</a>}
+          </nav>
+        )}
       </header>
 
       {/* ── Content ── */}
       <div className="ks-container pb-14">
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_240px] gap-12 items-start">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_240px] gap-16 items-start">
 
-          <article className="chalk-reading min-w-0 max-w-[820px] space-y-12">
+          <article id="note" ref={articleRef} className="gs-article min-w-0 space-y-14">
 
             {/* Opening question */}
             {opener && (
@@ -259,11 +250,7 @@ export function GSArticleDetailClient() {
             )}
 
             {!aiOutput && (
-              <div className="doc-prose">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={RAW_MD}>
-                  {article.rawContent ?? ''}
-                </ReactMarkdown>
-              </div>
+              <RawNote markdown={article.rawContent ?? ''} idFor={slugify} />
             )}
 
             {aiOutput && mode === 'full' && (
@@ -277,8 +264,8 @@ export function GSArticleDetailClient() {
               <section id="key-points" className="scroll-mt-24">
                 <h2 className="doc-h2">{mode === 'quick' ? 'Remember these' : 'Key points'}</h2>
                 <p className="gs-legend">
-                  <mark className="gs-date">Yellow</mark> = must-remember date ·{' '}
-                  <strong className="gs-name">bold</strong> = name or place
+                  <mark className="gs-date">Yellow</mark> marks a date to remember, and{' '}
+                  <strong className="gs-name">bold</strong> marks a name or place.
                 </p>
                 <FactList texts={(article.keyPoints ?? []).map(stripHtml)} className={mode === 'quick' ? 'is-cards' : undefined} />
               </section>
@@ -356,18 +343,16 @@ export function GSArticleDetailClient() {
 
               {nextArticle && (
                 <Link href={`/general-studies/articles/${nextArticle.slug}`} className="gs-next">
-                  <TopicIcon title={nextArticle.title} />
                   <span className="min-w-0">
                     <span className="gs-hand-label m-0! block">Next</span>
-                    <span className="gs-next-title">{nextArticle.title}</span>
-                    <span className="gs-next-hook">{topicHook(nextArticle)}</span>
+                    <span className="gs-next-title">{splitTopicTitle(nextArticle.title).rest}</span>
+                    {nextHook && <span className="gs-next-hook">{nextHook}</span>}
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
               )}
               {!nextArticle && position >= 0 && path.length > 1 && (
                 <Link href={parentHref} className="gs-next">
-                  <CheckCircle2 className="h-6 w-6 shrink-0 text-[var(--chalk-mint)]" aria-hidden="true" />
                   <span className="min-w-0">
                     <span className="gs-hand-label m-0! block">Last topic</span>
                     <span className="gs-next-title">Back to all {path.length} topics in {parentName}</span>

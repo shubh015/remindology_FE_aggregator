@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/use-auth-store';
 import { Logo } from '@/components/landing/Logo';
-import { chalkFontVars } from '@/app/chalk-fonts';
+import { notebookFontVars } from '@/app/notebook-fonts';
 
 export default function AuthLayout({
   children,
@@ -30,7 +30,7 @@ export default function AuthLayout({
   }, [isAuthenticated, needsOnboarding, postAuthRedirect, setPostAuthRedirect, router]);
 
   return (
-    <div className={`theme-mono theme-chalk ${chalkFontVars} flex min-h-screen items-center justify-center p-6`}>
+    <div className={`theme-mono theme-chalk ${notebookFontVars} flex min-h-screen items-center justify-center p-6`}>
       <div className="w-full max-w-sm space-y-6">
         {/* Brand */}
         <div className="flex flex-col items-center space-y-2 text-center">

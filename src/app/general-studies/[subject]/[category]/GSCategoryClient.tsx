@@ -9,7 +9,6 @@ import {
 } from '@/features/general-studies/hooks/use-general-studies';
 import { useGSCatalog } from '@/features/general-studies/hooks/use-gs-catalog';
 import { StudyPathView } from '@/features/general-studies/components/StudyPathView';
-import { TopicIcon } from '@/features/general-studies/components/StudyKit';
 import { notifyHref, withCrossListed } from '@/features/general-studies/lib/catalog';
 
 const titleCase = (slug: string) =>
@@ -50,13 +49,12 @@ export function GSCategoryClient({
       isLoading={isLoading}
       isError={isError}
       empty={(
-        <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <TopicIcon title={name} />
+        <div className="flex flex-col items-start gap-3 py-10">
           <p className="gs-row-title m-0">{name} notes are on the way</p>
           <p className="gs-hand-label m-0! max-w-sm">
             Topics will appear here as a numbered study path, with your progress.
           </p>
-          <div className="flex flex-wrap justify-center gap-2 mt-2">
+          <div className="flex flex-wrap gap-2 mt-2">
             <a href={notifyHref(name)} className="btn-ink btn-sm gap-1.5">
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />Notify me
             </a>
