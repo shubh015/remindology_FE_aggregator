@@ -41,10 +41,13 @@ export function QuestionText({
   text,
   introClassName,
   stmtClassName,
+  numerals = 'roman',
 }: {
   text: string;
   introClassName?: string;
   stmtClassName?: string;
+  /** 'arabic' when the options refer to statements by number ("1 and 2 only"). */
+  numerals?: 'roman' | 'arabic';
 }) {
   const parsed = parseQuestionText(text);
 
@@ -61,7 +64,7 @@ export function QuestionText({
         {parsed.statements.map((stmt, i) => (
           <div key={i} className="flex items-start gap-3 px-4 py-2.5">
             <span className={`font-label text-[11px] font-medium text-muted-foreground shrink-0 mt-0.5 w-6 text-center ${stmtClassName ?? ''}`}>
-              {ROMAN[i] ?? String(i + 1)}.
+              {numerals === 'arabic' ? i + 1 : ROMAN[i] ?? String(i + 1)}.
             </span>
             <span className="text-sm leading-relaxed">{stmt}</span>
           </div>
