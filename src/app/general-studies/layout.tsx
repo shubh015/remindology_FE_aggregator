@@ -1,3 +1,4 @@
+import './general-studies.css';
 import { PublicLayout } from '@/components/landing/PublicLayout';
 
 export default function GeneralStudiesPublicLayout({
