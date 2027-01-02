@@ -678,6 +678,16 @@ a.ks-card:hover, button.ks-card:hover, .ks-card.is-interactive:hover {
   --color-ink-muted: var(--chalk-wood-text);
   --color-rule: rgb(223 230 251 / .2);
 }
+/* White panels that open from the bar (menu drawer, Courses dropdown) go back
+   to dark ink; without this they inherit the bar's white text. */
+.theme-chalk .public-nav { --color-paper-deep: rgb(255 255 255 / .14); }
+.theme-chalk .public-nav .bg-paper-raised {
+  --color-ink: #121A36;
+  --color-ink-soft: #2B355A;
+  --color-ink-muted: #47517A;
+  --color-paper-deep: #F3F6FB;
+  --color-rule: rgb(27 45 114 / .15);
+}
 /* On the navy cover the primary action, labels and logo use the marker */
 .theme-chalk .chalk-wood .eyebrow { color: var(--marker); }
 .theme-chalk .chalk-wood .nav-link:hover,
